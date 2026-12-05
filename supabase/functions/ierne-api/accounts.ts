@@ -92,7 +92,7 @@ function rateOk(key: string, max: number, windowMs: number) {
 
 function validateHandle(handle: string) {
   if (!HANDLE_RE.test(handle)) {
-    return "Handle must be 3 to 20 letters or digits, with no spaces.";
+    return "Nickname must be 3 to 20 letters or digits, with no spaces.";
   }
   return "";
 }
@@ -245,7 +245,7 @@ export async function registerAccount(sql: Sql, req: Request, data: Record<strin
       const handles = await tx`
         select id from ierne_snooker.accounts where handle = ${handle} limit 1
       `;
-      if (handles.length) throw new ApiError("That handle is already taken");
+      if (handles.length) throw new ApiError("That nickname is already taken");
 
       const players = await tx`
         select p.player_id, p.player_name,
@@ -292,7 +292,7 @@ export async function registerAccount(sql: Sql, req: Request, data: Record<strin
     });
   } catch (err) {
     if (err instanceof ApiError) throw err;
-    if (isUniqueViolation(err)) throw new ApiError("That handle or player is already registered.");
+    if (isUniqueViolation(err)) throw new ApiError("That nickname or player is already registered.");
     throw err;
   }
 }
@@ -303,7 +303,7 @@ export async function connectAccount(sql: Sql, req: Request, data: Record<string
   }
   const handle = normHandle(data.handle);
   const password = String(data.password ?? "");
-  if (!handle || !password) throw new ApiError("Handle and password are required");
+  if (!handle || !password) throw new ApiError("Nickname and password are required");
   if (!rateOk("connect-h:" + handle, 8, 15 * 60 * 1000)) {
     throw new ApiError("Too many attempts. Try again later.", 429);
   }
@@ -316,7 +316,7 @@ export async function connectAccount(sql: Sql, req: Request, data: Record<string
   `;
   const account = rows[0];
   if (!account || !checkPassword(password, String(account.password_hash))) {
-    throw new ApiError("Handle or password is wrong", 403);
+    throw new ApiError("Nickname or password is wrong", 403);
   }
   if (account.disabled_at) throw new ApiError("This account has been disabled.", 403);
   const sessionToken = await issueSession(sql, String(account.id));
@@ -330,7 +330,7 @@ export async function resetAccountPassword(sql: Sql, req: Request, data: Record<
   const handle = normHandle(data.handle);
   const resetCode = normCode(data.resetCode);
   const newPassword = String(data.newPassword ?? "");
-  if (!handle || !resetCode) throw new ApiError("Handle and reset code are required");
+  if (!handle || !resetCode) throw new ApiError("Nickname and reset code are required");
   const passErr = validatePassword(newPassword);
   if (passErr) throw new ApiError(passErr);
   const accounts = await sql`
@@ -340,7 +340,7 @@ export async function resetAccountPassword(sql: Sql, req: Request, data: Record<
     limit 1
   `;
   const account = accounts[0];
-  if (!account) throw new ApiError("Handle or reset code is wrong", 403);
+  if (!account) throw new ApiError("Nickname or reset code is wrong", 403);
   if (account.disabled_at) throw new ApiError("This account has been disabled.", 403);
   const resetHash = await sha256Hex(resetCode);
   const passwordHash = hashPassword(newPassword);
@@ -356,7 +356,7 @@ export async function resetAccountPassword(sql: Sql, req: Request, data: Record<
       for update
     `;
     const invite = invites[0];
-    if (!invite) throw new ApiError("Handle or reset code is wrong", 403);
+    if (!invite) throw new ApiError("Nickname or reset code is wrong", 403);
     await tx`
       update ierne_snooker.accounts
       set password_hash = ${passwordHash}, updated_at = now()

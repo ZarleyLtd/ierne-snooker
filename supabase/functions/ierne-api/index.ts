@@ -27,7 +27,8 @@
 //   adminLogin, upsertCompetition, deleteCompetition,
 //   upsertCompetitionGroup, deleteCompetitionGroup,
 //   upsertCompetitionPlayer, upsertPlayer, upsertHandicap,
-//   upsertFixture, generateFixtures, updateFixtureResult, upsertBreak, deleteBreak,
+//   upsertFixture, generateFixtures, deleteAllFixtures, updateFixtureResult,
+//   upsertBreak, deleteBreak,
 //   deleteFixture, deleteHandicap, deletePlayer,
 //   getResultSlip, uploadResultSlip, commitResultSlip,
 //   discardResultSlipSession, removeResultSlip, approveFixtureResult,
@@ -1936,6 +1937,7 @@ const ADMIN_POST_ACTIONS = new Set([
   "upsertHandicap",
   "upsertFixture",
   "generateFixtures",
+  "deleteAllFixtures",
   "updateFixtureResult",
   "upsertBreak",
   "deleteBreak",
@@ -2556,6 +2558,60 @@ async function insertGeneratedFixtures(
   }
 }
 
+// Bye pads are not "played" matches, so they never block a delete or re-generate.
+async function competitionHasPlayedFixture(
+  sql: ReturnType<typeof postgres>,
+  compId: string,
+): Promise<boolean> {
+  const playedRows = await sql<{ ok: boolean }[]>`
+    select exists(
+      select 1 from ierne_snooker.fixtures
+       where competition_id = ${compId}
+         and score_a is not null
+         and score_b is not null
+         and player_a_id <> ${BYE_PLAYER_ID}
+         and player_b_id <> ${BYE_PLAYER_ID}
+    ) as ok
+  `;
+  return Boolean((playedRows[0] as { ok: boolean }).ok);
+}
+
+async function deleteCompetitionFixtures(
+  sql: ReturnType<typeof postgres>,
+  compId: string,
+): Promise<void> {
+  await sql`delete from ierne_snooker.breaks
+    where fixture_id in (
+      select fixture_id from ierne_snooker.fixtures where competition_id = ${compId}
+    )`;
+  await sql`delete from ierne_snooker.fixtures where competition_id = ${compId}`;
+  await pruneUnusedInternalPlayers(sql);
+}
+
+async function handleDeleteAllFixtures(data: Record<string, unknown>): Promise<Response> {
+  const compId = String(data.compId ?? "").trim();
+  if (!compId) return errorResponse("compId required");
+  const sql = db();
+  const compRows = await sql`
+    select 1 from ierne_snooker.competitions where competition_id = ${compId}
+  `;
+  if (!compRows.length) return errorResponse("Competition not found", 404);
+  if (await competitionHasPlayedFixture(sql, compId)) {
+    return errorResponse(
+      "Cannot delete fixtures: one or more fixtures already have a result.",
+      409,
+    );
+  }
+  const countRows = await sql<{ cnt: number }[]>`
+    select count(*)::int as cnt
+      from ierne_snooker.fixtures
+     where competition_id = ${compId}
+  `;
+  const deleted = Number((countRows[0] as { cnt: number }).cnt) || 0;
+  await deleteCompetitionFixtures(sql, compId);
+  return jsonResponse({ success: true, deleted });
+}
+
 async function handleGenerateFixtures(data: Record<string, unknown>): Promise<Response> {
   const compId = String(data.compId ?? "").trim();
   if (!compId) return errorResponse("compId required");
@@ -2585,29 +2641,13 @@ async function handleGenerateFixtures(data: Record<string, unknown>): Promise<Re
         409,
       );
     }
-    // Treat bye pads as not "played" for regenerate eligibility.
-    const playedRows = await sql<{ ok: boolean }[]>`
-      select exists(
-        select 1 from ierne_snooker.fixtures
-         where competition_id = ${compId}
-           and score_a is not null
-           and score_b is not null
-           and player_a_id <> ${BYE_PLAYER_ID}
-           and player_b_id <> ${BYE_PLAYER_ID}
-      ) as ok
-    `;
-    if (Boolean((playedRows[0] as { ok: boolean }).ok)) {
+    if (await competitionHasPlayedFixture(sql, compId)) {
       return errorResponse(
         "Cannot re-generate: one or more fixtures already have a result.",
         409,
       );
     }
-    await sql`delete from ierne_snooker.breaks
-      where fixture_id in (
-        select fixture_id from ierne_snooker.fixtures where competition_id = ${compId}
-      )`;
-    await sql`delete from ierne_snooker.fixtures where competition_id = ${compId}`;
-    await pruneUnusedInternalPlayers(sql);
+    await deleteCompetitionFixtures(sql, compId);
   }
 
   const competitionType = normalizeCompetitionType(comp.competition_type);
@@ -3276,6 +3316,7 @@ async function dispatchPost(envelope: PostEnvelope, req: Request): Promise<Respo
     case "deleteCompetitionGroup": return handleDeleteCompetitionGroup(envelope.data);
     case "upsertFixture": return handleUpsertFixture(envelope.data);
     case "generateFixtures": return handleGenerateFixtures(envelope.data);
+    case "deleteAllFixtures": return handleDeleteAllFixtures(envelope.data);
     case "approveFixtureResult": return handleApproveFixtureResult(envelope);
     case "deleteFixture": return handleDeleteFixture(envelope.data);
     case "deleteHandicap": return handleDeleteHandicap(envelope.data);

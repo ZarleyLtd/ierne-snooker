@@ -1206,3 +1206,10 @@
     width: 100%;
   }
 }
+
+/* Re-generate / Delete All bar above the Manage Fixtures list */
+.admin-fixtures-regen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

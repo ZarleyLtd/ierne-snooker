@@ -155,6 +155,7 @@ error and admin mutations return `401 Unauthorized`.
 | `upsertBreak`          | optional `breakId`; `fixtureId`, `playerId`, `value` (1–155). Same 24-hour rule as results |
 | `deleteBreak`          | `breakId`. Same 24-hour rule as results |
 | `deleteFixture`        | `fixtureId` (uuid) |
+| `deleteAllFixtures`    | `compId` — deletes every fixture (and its breaks) in the competition; `409` if any non-bye fixture has a result |
 | `deleteHandicap`       | `handicapId` (uuid) |
 | `deletePlayer`         | `playerId` — rejected with `409` if referenced |
 | `deleteCompetition`    | `compId` — rejected with `409` if fixtures or child comps exist |
@@ -204,7 +205,7 @@ If you ever need to recreate this from a fresh Supabase project:
 Three options:
 
 - **Unlock Admin Mode** (menu): enter the same value as `IERNE_ADMIN_SECRET`, then use admin-only UI on fixtures/results and the manage pages, including **Accounts** (`admin-accounts.html`) where one-time registration and password-reset codes are issued.
-- **Player accounts**: a person with a registration code chooses a handle, a password, and which existing player they are. They can post or edit a result (scores, date, and breaks) only for a match they are in, and only for 24 hours after that result is first saved. After that, only an admin can change it. The public link does not require a sign-in.
+- **Player accounts**: a person with a registration code chooses a nickname, a password, and which existing player they are. They can post or edit a result (scores, date, and breaks) only for a match they are in, and only for 24 hours after that result is first saved. After that, only an admin can change it. The public link does not require a sign-in.
 - **Via the Supabase dashboard** Table Editor on the `ierne_snooker` schema.
   Useful for entering match results, breaks, and adjusting handicaps.
 - **Re-run the migration script** after the source Google Sheets are
