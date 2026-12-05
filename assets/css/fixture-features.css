@@ -437,11 +437,18 @@
   height: clamp(1.48rem, 1.28rem + 1.1vw, 2rem);
 }
 
+/* Save / slip / Cancel stay on one row on narrow phones: 6rem each, and they
+   may shrink to 4.5rem rather than wrap. */
+.fixture-result-dialog .fixture-result-actions {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
 .fixture-result-dialog .fixture-result-btn {
-  width: 7rem !important;
-  min-width: 7rem !important;
-  max-width: 7rem !important;
-  flex: 0 0 7rem !important;
+  width: 6rem !important;
+  min-width: 4.5rem !important;
+  max-width: 6rem !important;
+  flex: 0 1 6rem !important;
 }
 
 .fixture-result-approve[hidden],
