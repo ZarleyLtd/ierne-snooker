@@ -565,6 +565,63 @@ var KnockoutBracket = (function () {
     return displayName + ' (' + stub + ')';
   }
 
+  // Winner/loser id maps per fixtures array, so placeholders (wo:/lo:) resolve
+  // to the real player once the feeder match has a result.
+  var resolvedIdMapsCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  function resolvedIdMaps(fixtures) {
+    if (!fixtures || typeof KnockoutRounds === 'undefined') return { winners: {}, losers: {} };
+    var cached = resolvedIdMapsCache && resolvedIdMapsCache.get(fixtures);
+    if (cached) return cached;
+    var maps = {
+      winners: KnockoutRounds.buildRoundWinnerIdsMap
+        ? KnockoutRounds.buildRoundWinnerIdsMap(fixtures)
+        : {},
+      losers: KnockoutRounds.buildRoundLoserIdsMap
+        ? KnockoutRounds.buildRoundLoserIdsMap(fixtures)
+        : {},
+    };
+    if (resolvedIdMapsCache) resolvedIdMapsCache.set(fixtures, maps);
+    return maps;
+  }
+
+  /** Concrete player id for a slot, or '' for TBD placeholders and byes. */
+  function realPlayerIdForSlot(match, slot, fixtures) {
+    var id = String((slot === 'a' ? match.playerAId : match.playerBId) || '').trim();
+    if (typeof KnockoutRounds === 'undefined') return id;
+    if (KnockoutRounds.resolvedPlayerId) {
+      var maps = resolvedIdMaps(fixtures);
+      id = String(KnockoutRounds.resolvedPlayerId(match, slot, maps.winners, maps.losers) || '').trim();
+    }
+    if (!id) return '';
+    if (KnockoutRounds.isBracketPlaceholderPlayerId && KnockoutRounds.isBracketPlaceholderPlayerId(id)) {
+      return '';
+    }
+    if (KnockoutRounds.isByePlayerId && KnockoutRounds.isByePlayerId(id)) return '';
+    return id;
+  }
+
+  /** Tapping a player's name shows their handicap (on the match date) as a brief message. */
+  function bindHandicapBrief(nameEl, playerId, displayName, matchDate) {
+    if (!playerId) return;
+    if (typeof FixturesPage === 'undefined' || !FixturesPage.showPlayerHandicapBrief) return;
+    nameEl.setAttribute('data-player-id', playerId);
+    nameEl.classList.add('ko-bracket-match__name--interactive');
+    nameEl.setAttribute('data-help', 'chrome.playerHandicap');
+    nameEl.setAttribute('role', 'button');
+    nameEl.setAttribute('tabindex', '0');
+    nameEl.setAttribute('aria-label', 'Show handicap for ' + displayName);
+    function onActivate(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      FixturesPage.showPlayerHandicapBrief(nameEl, playerId, matchDate);
+    }
+    nameEl.addEventListener('click', onActivate);
+    nameEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') onActivate(e);
+    });
+  }
+
   function renderMatchCard(match, winnersByCode, opts) {
     opts = opts || {};
     var card = document.createElement('article');
@@ -601,6 +658,12 @@ var KnockoutBracket = (function () {
       var nameEl = document.createElement('span');
       nameEl.className = 'ko-bracket-match__name';
       nameEl.textContent = displayName;
+      bindHandicapBrief(
+        nameEl,
+        realPlayerIdForSlot(match, row.slot, opts.fixtures),
+        displayName,
+        match['Match Date'] || ''
+      );
 
       var score = document.createElement('span');
       score.className = 'ko-bracket-match__score';

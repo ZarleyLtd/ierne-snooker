@@ -317,3 +317,18 @@ button.player-inline-link:active {
 .ko-bracket-track-block + .ko-bracket-track-block {
   margin-top: 1.5rem;
 }
+
+.ko-bracket-match__name--interactive {
+  cursor: pointer;
+}
+
+.ko-bracket-match__name--interactive:hover,
+.ko-bracket-match__name--interactive:focus {
+  outline: none;
+  text-decoration: none;
+}
+
+.ko-bracket-match__name--interactive:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
