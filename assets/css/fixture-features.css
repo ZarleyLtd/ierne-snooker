@@ -156,10 +156,13 @@
   position: relative;
 }
 
+/* !important: the theme's "button + button" margin (main.css) outranks these
+   classes and shifted the second and third buttons right. */
 .result-slip-menu-btn,
 .result-slip-menu-cancel {
   width: 100%;
-  margin: 0;
+  margin: 0 !important;
+  justify-content: center;
 }
 
 .result-slip-menu-btn--danger {
@@ -500,6 +503,8 @@
 }
 
 .fixture-result-dialog .result-slip-btn {
+  margin: 0 !important; /* theme "button + button" bottom margin lifted it off centre */
+  align-self: center;
   width: 2.75rem;
   min-width: 2.75rem;
   max-width: 2.75rem;
