@@ -136,6 +136,8 @@ var AdminCompetitionsPage = (function () {
         groupsList: document.getElementById('adminCompGroupsList'),
         addGroup: document.getElementById('adminCompAddGroup'),
         knockoutPlayers: document.getElementById('adminCompKnockoutPlayers'),
+        knockoutPlayerCount: document.getElementById('adminCompKnockoutPlayerCount'),
+        groupPlayerCount: document.getElementById('adminCompGroupPlayerCount'),
         groupModal: document.getElementById('adminCompGroupModal'),
         groupModalMsg: document.getElementById('adminCompGroupModalMsg'),
         groupForm: document.getElementById('adminCompGroupForm'),
@@ -723,6 +725,13 @@ var AdminCompetitionsPage = (function () {
           return r.playerId;
         });
       this.renderCheckboxList(this.el.knockoutPlayers, this.allPlayers, onKo);
+      this.updatePlayerCount(this.el.knockoutPlayers, this.el.knockoutPlayerCount);
+    },
+
+    /** Show "(N)" after a Players heading: the number of ticked players in the list. */
+    updatePlayerCount: function (container, countEl) {
+      if (!countEl) return;
+      countEl.textContent = '(' + this.getCheckedPlayerIds(container).length + ')';
     },
 
     fillGroupPlayerCheckboxes: function (groupId) {
@@ -736,6 +745,7 @@ var AdminCompetitionsPage = (function () {
           return r.playerId;
         });
       this.renderCheckboxList(this.el.groupPlayers, eligible, inGroup);
+      this.updatePlayerCount(this.el.groupPlayers, this.el.groupPlayerCount);
       this.updateGroupDeleteButton();
     },
 
@@ -766,6 +776,8 @@ var AdminCompetitionsPage = (function () {
       if (this.el.groupPlayers) this.el.groupPlayers.innerHTML = '';
       if (this.el.groupsList) this.el.groupsList.innerHTML = '';
       if (this.el.knockoutStagesList) this.el.knockoutStagesList.innerHTML = '';
+      if (this.el.knockoutPlayerCount) this.el.knockoutPlayerCount.textContent = '';
+      if (this.el.groupPlayerCount) this.el.groupPlayerCount.textContent = '';
     },
 
     closeCompModal: function () {
@@ -1098,7 +1110,13 @@ var AdminCompetitionsPage = (function () {
       }
       if (this.el.groupPlayers) {
         this.el.groupPlayers.addEventListener('change', function () {
+          me.updatePlayerCount(me.el.groupPlayers, me.el.groupPlayerCount);
           me.updateGroupDeleteButton();
+        });
+      }
+      if (this.el.knockoutPlayers) {
+        this.el.knockoutPlayers.addEventListener('change', function () {
+          me.updatePlayerCount(me.el.knockoutPlayers, me.el.knockoutPlayerCount);
         });
       }
       if (this.el.groupDelete) {

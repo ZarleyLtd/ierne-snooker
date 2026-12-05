@@ -458,8 +458,8 @@
 }
 
 .admin-form-row--type-current .admin-form-row__field--type {
-  flex: 0 0 9.5rem;
-  max-width: 11rem;
+  flex: 0 0 12.5rem;
+  max-width: 13rem;
 }
 
 .admin-form-row--type-current .admin-form-row__field--type select {
@@ -468,6 +468,8 @@
 
 .admin-form-row--type-current .admin-form-group--checkbox-inline {
   flex: 1 1 auto;
+  justify-content: flex-end;
+  gap: 0.5em;
   margin-bottom: 0;
   min-width: 8rem;
 }
@@ -1211,5 +1213,15 @@
 .admin-fixtures-regen {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 0.5rem;
+}
+
+/* The theme's .btn + .btn margin shrinks the second button in a stretched
+   flex row; the gap already spaces them, so keep both the same height. */
+.admin-fixtures-regen > .btn {
+  margin: 0;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  justify-content: center;
 }
