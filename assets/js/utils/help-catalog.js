@@ -134,11 +134,11 @@ window.IerneHelpCatalog = {
     },
     'chrome.connect': {
       title: 'Connect',
-      body: 'Opens sign-in. Use the handle and password from registration. From there you can register or reset a password if an admin has given you a code.'
+      body: 'Opens sign-in. Use the nickname and password from registration. From there you can register or reset a password if an admin has given you a code.'
     },
     'chrome.account': {
       title: 'Signed in',
-      body: 'The handle you are connected as. Signing in lets a player post their own results, and shows admin tools when the account is an admin.'
+      body: 'The nickname you are connected as. Signing in lets a player post their own results, and shows admin tools when the account is an admin.'
     },
     'chrome.signOut': {
       title: 'Sign out',
@@ -360,31 +360,31 @@ window.IerneHelpCatalog = {
 
     'sheet.connect': {
       title: 'Connect',
-      body: 'Signs in with a handle and password. A signed-in player can post their own results. An admin account also unlocks the manage pages.'
+      body: 'Signs in with a nickname and password. A signed-in player can post their own results. An admin account also unlocks the manage pages.'
     },
     'sheet.registerLink': {
       title: 'Register',
       body: 'Opens registration. You need a one-time code from an admin, and you pick an existing player who does not already have an account.'
     },
     'sheet.handle': {
-      title: 'Handle',
+      title: 'Nickname',
       body: 'The name you sign in with. It is 3 to 20 letters or digits, and it is not the same thing as the player name on the tables.'
     },
     'sheet.password': {
       title: 'Password',
-      body: 'The password for this handle. Registration asks for at least 8 characters.'
+      body: 'The password for this nickname. Registration asks for at least 8 characters.'
     },
     'sheet.connectSubmit': {
       title: 'Connect',
-      body: 'Signs in. A wrong handle or password stays on this panel with the reason.'
+      body: 'Signs in. A wrong nickname or password stays on this panel with the reason.'
     },
     'sheet.forgot': {
       title: 'Forgot password',
-      body: 'Opens the reset form. An admin must already have issued a one-time reset code for the handle.'
+      body: 'Opens the reset form. An admin must already have issued a one-time reset code for the nickname.'
     },
     'sheet.register': {
       title: 'Register',
-      body: 'Creates an account from a one-time code, a new handle, a password, and an unclaimed player. The code works once and expires after 30 days.'
+      body: 'Creates an account from a one-time code, a new nickname, a password, and an unclaimed player. The code works once and expires after 30 days.'
     },
     'sheet.regCode': {
       title: 'Registration code',
@@ -400,11 +400,11 @@ window.IerneHelpCatalog = {
     },
     'sheet.registerSubmit': {
       title: 'Register',
-      body: 'Creates the account and signs you in when the code, handle, password, and player are all accepted.'
+      body: 'Creates the account and signs you in when the code, nickname, password, and player are all accepted.'
     },
     'sheet.reset': {
       title: 'Reset password',
-      body: 'Sets a new password for a handle, using a one-time code an admin issued. The code lasts 24 hours and works once.'
+      body: 'Sets a new password for a nickname, using a one-time code an admin issued. The code lasts 24 hours and works once.'
     },
     'sheet.resetCode': {
       title: 'Reset code',
@@ -458,6 +458,10 @@ window.IerneHelpCatalog = {
     'adminFx.regenerate': {
       title: 'Re-generate Fixtures',
       body: 'Deletes the current fixtures and creates a new set. Hidden once any match has been played (bye pads do not count). Always asks for confirmation.'
+    },
+    'adminFx.deleteAll': {
+      title: 'Delete All Fixtures',
+      body: 'Deletes every fixture in this competition without creating new ones. Hidden once any match has been played (bye pads do not count). Always asks for confirmation.'
     },
     'adminFx.bestOf': {
       title: 'Best of',
@@ -706,15 +710,15 @@ window.IerneHelpCatalog = {
     },
     'accounts.list': {
       title: 'Player accounts',
-      body: 'Handles that have registered. Tap one to change admin or approver rights, or to issue a password reset.'
+      body: 'Nicknames that have registered. Tap one to change admin or approver rights, or to issue a password reset.'
     },
     'accounts.account': {
       title: 'Account',
-      body: 'Opens that handle. You can make them an admin or an approver, disable the account, or issue a reset code.'
+      body: 'Opens that account. You can make them an admin or an approver, disable the account, or issue a reset code.'
     },
     'accounts.dialog': {
       title: 'Account',
-      body: 'Rights for this handle. An admin can use the manage pages while signed in. An approver can enter and approve any score, and those scores are approved immediately. An approver cannot use the other admin tools.'
+      body: 'Rights for this account. An admin can use the manage pages while signed in. An approver can enter and approve any score, and those scores are approved immediately. An approver cannot use the other admin tools.'
     },
     'accounts.admin': {
       title: 'Admin',
@@ -726,11 +730,11 @@ window.IerneHelpCatalog = {
     },
     'accounts.reset': {
       title: 'Password reset',
-      body: 'Issues a one-time reset code for this handle. It lasts 24 hours. The player types it on Forgot password. It is shown once.'
+      body: 'Issues a one-time reset code for this nickname. It lasts 24 hours. The player types it on Forgot password. It is shown once.'
     },
     'accounts.disable': {
       title: 'Disable account',
-      body: 'Stops this handle from signing in. You can turn the account back on from the same button.'
+      body: 'Stops this account from signing in. You can turn the account back on from the same button.'
     }
   }
 };

@@ -505,6 +505,16 @@ var AdminFixturesPage = (function () {
         var regenBar = document.createElement('div');
         regenBar.className = 'admin-fixtures-regen';
         me.appendGenerateButton(regenBar, true);
+        var delAllBtn = document.createElement('button');
+        delAllBtn.type = 'button';
+        delAllBtn.className = 'btn btn-danger';
+        delAllBtn.id = 'adminFxDeleteAllBtn';
+        delAllBtn.setAttribute('data-help', 'adminFx.deleteAll');
+        delAllBtn.textContent = 'Delete All Fixtures';
+        delAllBtn.addEventListener('click', function () {
+          me.deleteAllFixtures();
+        });
+        regenBar.appendChild(delAllBtn);
         list.appendChild(regenBar);
       }
 
@@ -785,6 +795,31 @@ var AdminFixturesPage = (function () {
         .then(function (res) {
           var verb = res.regenerated ? 'Re-generated' : 'Generated';
           me.flash(verb + ' ' + (res.created || 0) + ' fixtures.', false);
+          return me.reloadFixtures();
+        })
+        .catch(function (err) {
+          me.flash(err.message || String(err), true);
+        });
+    },
+
+    deleteAllFixtures: function () {
+      var me = this;
+      var compId = me.currentCompId();
+      if (!compId) {
+        me.flash('Select a comp.', true);
+        return;
+      }
+      if (!me.canRegenerateFixtures()) {
+        me.flash('Cannot delete fixtures: one or more fixtures have already been played.', true);
+        return;
+      }
+      var ok = window.confirm(
+        'Delete all fixtures?\n\nThis will permanently delete every fixture for this competition.\n\nOnly continue if no matches have been played.'
+      );
+      if (!ok) return;
+      ApiClient.post('deleteAllFixtures', { compId: compId })
+        .then(function (res) {
+          me.flash('Deleted ' + (res.deleted || 0) + ' fixtures.', false);
           return me.reloadFixtures();
         })
         .catch(function (err) {
