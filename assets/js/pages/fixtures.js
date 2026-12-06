@@ -1491,12 +1491,21 @@ var FixturesPage = {
       msg.classList.remove('msg--warning', 'msg--success');
     }
 
-    await ApiClient.post(
-      'updateFixtureResult',
-      clearing
-        ? { fixtureId: fixtureId, scoreA: null, scoreB: null, matchDate: matchDate }
-        : { fixtureId: fixtureId, scoreA: scoreA, scoreB: scoreB, matchDate: matchDate }
-    );
+    try {
+      await ApiClient.post(
+        'updateFixtureResult',
+        clearing
+          ? { fixtureId: fixtureId, scoreA: null, scoreB: null, matchDate: matchDate }
+          : { fixtureId: fixtureId, scoreA: scoreA, scoreB: scoreB, matchDate: matchDate }
+      );
+    } catch (err) {
+      // Clearing closed the dialog for the confirm box; reopen it so the
+      // refusal (e.g. a later round already played) is shown, not lost.
+      if (clearing && dlg && !dlg.open && typeof dlg.showModal === 'function') {
+        dlg.showModal();
+      }
+      throw err;
+    }
 
     var idsToDelete = this._loadedBreakIds.slice();
     for (var i = 0; i < idsToDelete.length; i++) {
