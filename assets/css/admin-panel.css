@@ -458,9 +458,9 @@
 }
 
 .admin-form-row--type-current .admin-form-row__field--type {
-  flex: 0 1 12.5rem;
+  flex: 0 1 14rem;
   min-width: 0;
-  max-width: 13rem;
+  max-width: 14.5rem;
 }
 
 .admin-form-row--type-current .admin-form-row__field--type select {
@@ -544,6 +544,23 @@
   flex: 1;
   min-width: 0;
   line-height: 1.35;
+}
+
+/* Ticked player who has fixtures in the comp: kept, cannot be unticked. */
+.admin-player-picks__row--locked {
+  cursor: default;
+}
+
+.admin-player-picks__row--locked input[type='checkbox'] {
+  cursor: not-allowed;
+  opacity: 0.6 !important;
+}
+
+.admin-player-picks__tag {
+  font-size: 0.8em;
+  font-style: italic;
+  opacity: 0.75;
+  white-space: nowrap;
 }
 
 .admin-player-picks__check {

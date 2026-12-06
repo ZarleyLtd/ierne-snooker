@@ -530,7 +530,7 @@ window.IerneHelpCatalog = {
     },
     'adminComps.players': {
       title: 'Players',
-      body: 'Tick the players on this knockout or double-eliminator. The ticks are kept when you save the comp. A player already on another current roster is not listed.'
+      body: 'Tick the players on this knockout or double-eliminator. The ticks are kept when you save the comp. A player already on another current roster is not listed. A player with fixtures in this comp is marked and cannot be unticked.'
     },
     'adminComps.delete': {
       title: 'Delete Comp',
@@ -558,7 +558,7 @@ window.IerneHelpCatalog = {
     },
     'adminComps.groupPlayers': {
       title: 'Group players',
-      body: 'Tick who is in this group. Players already in another group of this comp are left out. Save Group keeps the ticks.'
+      body: 'Tick who is in this group. Players already in another group of this comp are left out. Save Group keeps the ticks. A player with fixtures in this comp is marked and cannot be unticked.'
     },
     'adminComps.removeGroup': {
       title: 'Remove group',

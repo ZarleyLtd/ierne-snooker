@@ -379,10 +379,29 @@ var KnockoutBracket = (function () {
     return links;
   }
 
-  function pathD(yLeft, yRight) {
+  /** startX < 0 starts the line left of the connector column (see byeLeadInX). */
+  function pathD(yLeft, yRight, startX) {
     var yL = Math.max(3, Math.min(97, yLeft));
     var yR = Math.max(3, Math.min(97, yRight));
-    return 'M0,' + yL + ' H12 V' + yR + ' H32';
+    var x0 = startX && startX < 0 ? Math.round(startX * 100) / 100 : 0;
+    return 'M' + x0 + ',' + yL + ' H12 V' + yR + ' H32';
+  }
+
+  /**
+   * Double-elim WB stages have extra right padding for the "— L2" loser stubs.
+   * A bye has no stub, so its connector line starts back at the card edge
+   * (in SVG viewBox units, negative = left of the connector column) and stays
+   * one smooth stroke, as in a plain knockout bracket. 0 when not needed.
+   */
+  function byeLeadInX(leftCol, leftCard, svg) {
+    if (leftCard.querySelector('.ko-bracket-match__exits')) return 0;
+    if (!leftCol.querySelector('.ko-bracket-match__exits')) return 0;
+    var svgRect = svg.getBoundingClientRect();
+    if (svgRect.width < 1) return 0;
+    var cardRight = leftCard.getBoundingClientRect().right;
+    var gapPx = svgRect.left - cardRight;
+    if (gapPx <= 1) return 0;
+    return -(gapPx / svgRect.width) * 32;
   }
 
   function loserStubLabelForMatch(match, stubByCode) {
@@ -1086,7 +1105,7 @@ var KnockoutBracket = (function () {
           metrics.refTop,
           metrics.refHeight
         );
-        path.setAttribute('d', pathD(yL, yR));
+        path.setAttribute('d', pathD(yL, yR, byeLeadInX(leftCol, leftCard, svg)));
       });
     });
   }
@@ -1398,7 +1417,10 @@ var KnockoutBracket = (function () {
           (stage.matches || []).forEach(function (m) {
             var code = String(m['Game Week'] || '').trim();
             if (code && stubByCode[code] == null) {
-              stubByCode[code] = 'L' + stubNum;
+              // A bye's "loser" never drops to the losers bracket, so it gets no
+              // L-code. Its number is still used up, so the other codes keep
+              // their positions (e.g. L1 is a bye: L2 and L3 stay as they are).
+              stubByCode[code] = KnockoutRounds.isByeFixture(m) ? '' : 'L' + stubNum;
               stubNum += 1;
             }
           });
