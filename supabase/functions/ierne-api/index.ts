@@ -399,7 +399,7 @@ const KNOCKOUT_ROUND_LABELS: Record<string, string> = {
   WF: "Winners Final",
   LF: "Losers Final",
   GF: "Grand Final",
-  "GF-R": "Grand Final Reset",
+  "GF-R": "Grand Final Rematch",
 };
 
 function knockoutRoundLabel(code: string): string {
@@ -2814,6 +2814,66 @@ async function resultApprovedByLabel(envelope: PostEnvelope): Promise<string> {
   return "Admin";
 }
 
+/**
+ * Knockout / double-elim: once the winner or loser of a match has played a
+ * later-round match, this result can't be removed and its winner can't change
+ * (that would pull a player out of a match that has already happened). Score
+ * edits that keep the same winner are still allowed.
+ * "Later" = a scored fixture with that player whose result was posted after
+ * this one's (by sort order when either has no posted time).
+ * Returns an error message, or null when the change is allowed.
+ */
+async function laterRoundLock(
+  sql: ReturnType<typeof postgres>,
+  fixture: {
+    fixture_id: string;
+    competition_id: string;
+    stage: string;
+    player_a_id: string;
+    player_b_id: string;
+    score_a: number | null;
+    score_b: number | null;
+  },
+  nextScoreA: number | null,
+  nextScoreB: number | null,
+): Promise<string | null> {
+  if (fixture.stage !== "knockout") return null;
+  if (fixture.score_a == null || fixture.score_b == null) return null;
+  const prev = matchWinnerLoser(
+    fixture.player_a_id,
+    fixture.player_b_id,
+    Number(fixture.score_a),
+    Number(fixture.score_b),
+  );
+  if (!prev) return null;
+  const next = nextScoreA != null && nextScoreB != null
+    ? matchWinnerLoser(fixture.player_a_id, fixture.player_b_id, nextScoreA, nextScoreB)
+    : null;
+  if (next && next.winnerId === prev.winnerId) return null;
+
+  const rows = await sql<{ round_label: string }[]>`
+    select f.round_label
+      from ierne_snooker.fixtures f
+      join ierne_snooker.fixtures x on x.fixture_id = ${fixture.fixture_id}::uuid
+     where f.competition_id = x.competition_id
+       and f.fixture_id <> x.fixture_id
+       and f.score_a is not null
+       and f.score_b is not null
+       and (f.player_a_id in (${prev.winnerId}, ${prev.loserId})
+         or f.player_b_id in (${prev.winnerId}, ${prev.loserId}))
+       and case
+             when f.result_posted_at is not null and x.result_posted_at is not null
+               then f.result_posted_at > x.result_posted_at
+             else f.sort_order > x.sort_order
+           end
+     limit 1
+  `;
+  if (!rows.length) return null;
+  const what = next ? "change the winner of this match" : "remove this result";
+  return `Can't ${what}: a later-round match involving one of these players ` +
+    `has already been played. Remove that later result first.`;
+}
+
 async function handleUpdateFixtureResult(envelope: PostEnvelope): Promise<Response> {
   const data = envelope.data;
   const fixtureId = String(data.fixtureId ?? "").trim();
@@ -2872,6 +2932,8 @@ async function handleUpdateFixtureResult(envelope: PostEnvelope): Promise<Respon
   `;
   const prior = priorRows[0];
   if (!prior) return errorResponse("Fixture not found", 404);
+  const locked = await laterRoundLock(sql, prior, sa, sb);
+  if (locked) return errorResponse(locked, 409);
   const priorEntered = String(prior.result_entered_by || "").trim();
   const priorByPlayer = priorEntered !== "" && priorEntered !== "Admin";
   const subsequentApproval = approved && !clearing && priorByPlayer &&

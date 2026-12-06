@@ -306,7 +306,7 @@ window.IerneHelpCatalog = {
     },
     'result.save': {
       title: 'Save',
-      body: 'Stores the date, frames, and breaks. An approver’s or admin’s score is approved immediately. A player’s score waits for approval.'
+      body: 'Stores the date, frames, and breaks. An approver’s or admin’s score is approved immediately. A player’s score waits for approval. In a knockout, once either player has played their next match, this result can’t be removed and its winner can’t be changed.'
     },
     'result.cancel': {
       title: 'Cancel',
