@@ -395,8 +395,10 @@ var AdminFixturesPage = (function () {
         el.textContent = '';
         return;
       }
-      el.hidden = false;
-      el.textContent = 'Fixtures are incoherent: ' + issues.join('; ') + '.';
+      var text = 'Fixtures are incoherent: ' + issues.join('; ') + '.';
+      el.textContent = text;
+      // Stays dismissed until the list of problems changes.
+      el.hidden = text === this.dismissedCoherenceText;
     },
 
     sortedFixturesForDisplay: function () {
@@ -1029,6 +1031,13 @@ var AdminFixturesPage = (function () {
 
     bind: function () {
       var me = this;
+      if (this.el.coherenceWarn) {
+        // Tap the "incoherent" warning to dismiss it.
+        this.el.coherenceWarn.addEventListener('click', function () {
+          me.dismissedCoherenceText = me.el.coherenceWarn.textContent;
+          me.el.coherenceWarn.hidden = true;
+        });
+      }
       if (this.el.compSelect) {
         this.el.compSelect.addEventListener('change', function () {
           me.loadCompGroups()
