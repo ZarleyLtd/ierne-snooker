@@ -459,6 +459,10 @@ window.IerneHelpCatalog = {
       title: 'Re-generate Fixtures',
       body: 'Deletes the current fixtures and creates a new set. Hidden once any match has been played (bye pads do not count). Always asks for confirmation.'
     },
+    'adminFx.coherence': {
+      title: 'Fixtures are incoherent',
+      body: 'Lists problems with this knockout’s fixtures, such as a player in no fixture or in more than one. Tap the message to hide it. It shows again if the problems change.'
+    },
     'adminFx.deleteAll': {
       title: 'Delete All Fixtures',
       body: 'Deletes every fixture in this competition without creating new ones. Hidden once any match has been played (bye pads do not count). Always asks for confirmation.'

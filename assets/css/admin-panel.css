@@ -909,6 +909,7 @@
   margin: 0;
   font-size: 0.88rem;
   padding: calc(var(--baseline) * 2) calc(var(--baseline) * 3);
+  cursor: pointer; /* tap to dismiss */
 }
 
 /* Dark admin modals — matches site .admin-fixture-dialog */
