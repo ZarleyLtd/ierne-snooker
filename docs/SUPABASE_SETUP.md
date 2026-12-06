@@ -146,7 +146,7 @@ error and admin mutations return `401 Unauthorized`.
 | `disableAccount`       | admin; `accountId` — revokes that account's sessions |
 | `adminLogin`           | `pin` or `secret` |
 | `upsertPlayer`         | `playerId`, `playerName`, `active` (optional, default true) |
-| `upsertCompetitionPlayer` | `compId`, `playerId`, `groupId`; or `remove: true` |
+| `upsertCompetitionPlayer` | `compId`, `playerId`, `groupId`; or `remove: true` (refused while the player has fixtures in the comp) |
 | `upsertHandicap`       | `playerId`, `handicap`, `effectiveDate`; optional `handicapId` |
 | `upsertCompetition`    | `compId`, `name`, `competitionType` (`league`\|`knockout`), optional `parentCompId`, `startsOn`, `endsOn`, `isCurrent` |
 | `upsertCompetitionGroup` | `compId`, `groupId`, `name`, `displayOrder`; or `remove: true` |

@@ -2147,6 +2147,16 @@ async function handleUpsertCompetitionPlayer(data: Record<string, unknown>): Pro
   if (!compId || !playerId) return errorResponse("compId and playerId required");
   const sql = db();
   if (remove) {
+    const [fx] = await sql<{ n: number }[]>`
+      select count(*)::int as n from ierne_snooker.fixtures
+       where competition_id = ${compId}
+         and (player_a_id = ${playerId} or player_b_id = ${playerId})
+    `;
+    if (Number(fx?.n ?? 0) > 0) {
+      return errorResponse(
+        "This player has fixtures in this comp, so cannot be removed. Delete their fixtures first.",
+      );
+    }
     await sql`
       delete from ierne_snooker.competition_players
       where competition_id = ${compId} and player_id = ${playerId}

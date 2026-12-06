@@ -85,6 +85,8 @@ var AdminCompetitionsPage = (function () {
     groups: [],
     roster: [],
     allPlayers: [],
+    /** playerId → true for players with at least one fixture in the open comp. */
+    playersWithFixtures: {},
     editingGroup: null,
     editSessionId: 0,
     pendingDeleteCompId: null,
@@ -218,10 +220,16 @@ var AdminCompetitionsPage = (function () {
         ApiClient.get({ action: 'getCompetitionGroups', compId: compId }),
         ApiClient.get({ action: 'getPlayers', comp: compId }),
         ApiClient.get({ action: 'getPlayers' }),
+        ApiClient.get({ action: 'getFixtures', comp: compId }),
       ]).then(function (rs) {
         me.groups = rs[0].groups || [];
         me.roster = rs[1].players || [];
         me.allPlayers = rs[2].players || [];
+        me.playersWithFixtures = {};
+        (rs[3].fixtures || []).forEach(function (f) {
+          if (f.playerAId) me.playersWithFixtures[f.playerAId] = true;
+          if (f.playerBId) me.playersWithFixtures[f.playerBId] = true;
+        });
         if (rs[0].competition && (sessionId === undefined || sessionId === me.editSessionId)) {
           me.applyCompMeta(rs[0].competition);
         }
@@ -565,6 +573,7 @@ var AdminCompetitionsPage = (function () {
       (checkedIds || []).forEach(function (id) {
         checked[id] = true;
       });
+      var withFixtures = this.playersWithFixtures || {};
       if (!sorted.length) {
         container.innerHTML = '<p class="admin-player-picks__hint" style="padding:0.75em;">No players available.</p>';
         return;
@@ -572,18 +581,27 @@ var AdminCompetitionsPage = (function () {
       container.innerHTML = sorted
         .map(function (p) {
           var isOn = !!checked[p.playerId];
+          // A ticked player with fixtures in this comp can't be removed.
+          var locked = isOn && !!withFixtures[p.playerId];
           return (
-            '<label class="admin-player-picks__row">' +
+            '<label class="admin-player-picks__row' +
+            (locked ? ' admin-player-picks__row--locked' : '') +
+            '"' +
+            (locked ? ' title="Has fixtures in this comp, so cannot be removed"' : '') +
+            '>' +
             '<span class="admin-player-picks__name">' +
             esc(p.playerName) +
+            (locked ? ' <span class="admin-player-picks__tag">has fixtures</span>' : '') +
             '</span>' +
             '<span class="admin-player-picks__check">' +
             '<input type="checkbox" name="compPlayer" value="' +
             esc(p.playerId) +
             '"' +
             (isOn ? ' checked' : '') +
+            (locked ? ' disabled' : '') +
             ' aria-label="' +
             esc(p.playerName) +
+            (locked ? ' (has fixtures, cannot be removed)' : '') +
             '" />' +
             '</span></label>'
           );
@@ -776,6 +794,7 @@ var AdminCompetitionsPage = (function () {
       if (this.el.groupPlayers) this.el.groupPlayers.innerHTML = '';
       if (this.el.groupsList) this.el.groupsList.innerHTML = '';
       if (this.el.knockoutStagesList) this.el.knockoutStagesList.innerHTML = '';
+      this.playersWithFixtures = {};
       if (this.el.knockoutPlayerCount) this.el.knockoutPlayerCount.textContent = '';
       if (this.el.groupPlayerCount) this.el.groupPlayerCount.textContent = '';
     },
