@@ -1,4 +1,4 @@
-var CACHE = 'ierne-shell-v21';
+var CACHE = 'ierne-shell-v22';
 var SHELL = [
   './',
   './index.html',
