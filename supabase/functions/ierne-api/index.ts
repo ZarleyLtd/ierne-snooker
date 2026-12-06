@@ -27,7 +27,7 @@
 //   adminLogin, upsertCompetition, deleteCompetition,
 //   upsertCompetitionGroup, deleteCompetitionGroup,
 //   upsertCompetitionPlayer, upsertPlayer, upsertHandicap,
-//   upsertFixture, generateFixtures, deleteAllFixtures, updateFixtureResult,
+//   upsertFixture, generateFixtures, deleteAllFixtures, updateFixtureResult, checkFixtureResultChange,
 //   upsertBreak, deleteBreak,
 //   deleteFixture, deleteHandicap, deletePlayer,
 //   getResultSlip, uploadResultSlip, commitResultSlip,
@@ -1964,6 +1964,7 @@ const PUBLIC_POST_ACTIONS = new Set([
 
 const PLAYER_RESULT_ACTIONS = new Set([
   "updateFixtureResult",
+  "checkFixtureResultChange",
   "upsertBreak",
   "deleteBreak",
   "getResultSlip",
@@ -2874,6 +2875,44 @@ async function laterRoundLock(
     `has already been played. Remove that later result first.`;
 }
 
+/**
+ * Dry run of updateFixtureResult: same permission and later-round checks,
+ * changes nothing. Edit Result calls it before the browser confirm so a
+ * refusal is shown while the dialog is still open.
+ */
+async function handleCheckFixtureResultChange(envelope: PostEnvelope): Promise<Response> {
+  const data = envelope.data;
+  const fixtureId = String(data.fixtureId ?? "").trim();
+  if (!fixtureId) return errorResponse("fixtureId required");
+  const sa = parseNullableScore(data.scoreA);
+  const sb = parseNullableScore(data.scoreB);
+  const gate = await requireResultEditor(envelope, fixtureId);
+  if (gate instanceof Response) return gate;
+  const sql = db();
+  const rows = await sql<{
+    fixture_id: string;
+    competition_id: string;
+    stage: string;
+    player_a_id: string;
+    player_b_id: string;
+    score_a: number | null;
+    score_b: number | null;
+  }[]>`
+    select fixture_id, competition_id, stage, player_a_id, player_b_id, score_a, score_b
+      from ierne_snooker.fixtures
+     where fixture_id = ${fixtureId}::uuid
+  `;
+  if (!rows[0]) return errorResponse("Fixture not found", 404);
+  const locked = await laterRoundLock(
+    sql,
+    rows[0],
+    sa === null ? null : Math.trunc(sa),
+    sb === null ? null : Math.trunc(sb),
+  );
+  if (locked) return errorResponse(locked, 409);
+  return jsonResponse({ success: true });
+}
+
 async function handleUpdateFixtureResult(envelope: PostEnvelope): Promise<Response> {
   const data = envelope.data;
   const fixtureId = String(data.fixtureId ?? "").trim();
@@ -3347,6 +3386,7 @@ async function dispatchPost(envelope: PostEnvelope, req: Request): Promise<Respo
   if (PLAYER_RESULT_ACTIONS.has(envelope.action)) {
     switch (envelope.action) {
       case "updateFixtureResult": return handleUpdateFixtureResult(envelope);
+      case "checkFixtureResultChange": return handleCheckFixtureResultChange(envelope);
       case "upsertBreak": return handleUpsertBreak(envelope);
       case "deleteBreak": return handleDeleteBreak(envelope);
       case "getResultSlip": return handleGetResultSlip(envelope);

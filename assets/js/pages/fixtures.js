@@ -1461,6 +1461,29 @@ var FixturesPage = {
 
     var clearing = scoreA === 0 && scoreB === 0;
     if (clearing && this._dialogOpenedWithResult) {
+      // Ask the server first, while the dialog is still open, so a refusal
+      // (e.g. a later round already played) shows here instead of after the
+      // confirm box has closed the dialog. Throws with the server's message.
+      if (msg) {
+        msg.textContent = 'Checking…';
+        msg.hidden = false;
+        msg.classList.remove('msg--warning', 'msg--success');
+      }
+      try {
+        await ApiClient.post('checkFixtureResultChange', {
+          fixtureId: fixtureId,
+          scoreA: null,
+          scoreB: null,
+        });
+      } catch (err) {
+        // An older backend without the check: carry on to the confirm; the
+        // save itself still enforces the rule.
+        if (!/Unknown action/i.test((err && err.message) || '')) throw err;
+      }
+      if (msg) {
+        msg.textContent = '';
+        msg.hidden = true;
+      }
       if (!this.confirmClearingResult()) return;
     } else if (clearing) {
       if (msg) {
