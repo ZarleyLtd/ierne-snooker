@@ -151,7 +151,7 @@ error and admin mutations return `401 Unauthorized`.
 | `upsertCompetition`    | `compId`, `name`, `competitionType` (`league`\|`knockout`), optional `parentCompId`, `startsOn`, `endsOn`, `isCurrent` |
 | `upsertCompetitionGroup` | `compId`, `groupId`, `name`, `displayOrder`; or `remove: true` |
 | `upsertFixture`        | optional `fixtureId`; `compId`, `stage` (`group`\|`knockout`), `roundLabel`, `playerAId`, `playerBId`; `groupId` required when `stage` is `group` |
-| `updateFixtureResult`  | `fixtureId`, `scoreA`, `scoreB`; optional `matchDate`. Admin, or a player in the match within 24 hours of `result_posted_at` |
+| `updateFixtureResult`  | `fixtureId`, `scoreA`, `scoreB`; optional `matchDate`. Admin, or a player in the match within 24 hours of `result_posted_at`. Knockout/DE: refused (409) to clear a result or change its winner once the winner or loser has played a later-round match |
 | `upsertBreak`          | optional `breakId`; `fixtureId`, `playerId`, `value` (1–155). Same 24-hour rule as results |
 | `deleteBreak`          | `breakId`. Same 24-hour rule as results |
 | `deleteFixture`        | `fixtureId` (uuid) |

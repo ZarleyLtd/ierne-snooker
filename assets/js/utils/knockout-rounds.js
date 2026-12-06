@@ -26,7 +26,7 @@ var KnockoutRounds = (function () {
     { id: 'L4', label: 'Losers Round 4', matchCount: 4, sortKey: 204 },
     { id: 'LF', label: 'Losers Final', matchCount: 1, sortKey: 299 },
     { id: 'GF', label: 'Grand Final', matchCount: 1, sortKey: 300 },
-    { id: 'GF-R', label: 'Grand Final Reset', matchCount: 1, sortKey: 301 },
+    { id: 'GF-R', label: 'Grand Final Rematch', matchCount: 1, sortKey: 301 },
     { id: 'CP', label: 'Custom Playoff', matchCount: 16, sortKey: 0, customName: true },
   ];
 
@@ -142,7 +142,7 @@ var KnockoutRounds = (function () {
             : stage.stageKey === 'GF'
               ? 'Grand Final'
               : stage.stageKey === 'GF-R'
-                ? 'Grand Final Reset'
+                ? 'Grand Final Rematch'
                 : 'Final',
       });
       if (named) stage.label = named;
@@ -210,7 +210,7 @@ var KnockoutRounds = (function () {
     if (c === 'WF') return 'Winners Final';
     if (c === 'LF') return 'Losers Final';
     if (c === 'GF') return 'Grand Final';
-    if (c === 'GF-R') return 'Grand Final Reset';
+    if (c === 'GF-R') return 'Grand Final Rematch';
 
     var prefixed = c.match(/^(QF|SF)(\d+)$/i);
     if (prefixed) {
@@ -609,7 +609,7 @@ var KnockoutRounds = (function () {
         stageLabel === 'Winners Final' ||
         stageLabel === 'Losers Final' ||
         stageLabel === 'Grand Final' ||
-        stageLabel === 'Grand Final Reset'
+        stageLabel === 'Grand Final Rematch'
       ) {
         return stageLabel;
       }
@@ -939,7 +939,7 @@ var KnockoutRounds = (function () {
       if (pr === 2) {
         if (key === 'WF') return 'Winners Final';
         if (key === 'GF') return 'Grand Final';
-        if (key === 'GF-R') return 'Grand Final Reset';
+        if (key === 'GF-R') return 'Grand Final Rematch';
         if (key === 'LF') return 'Losers Final';
         return 'Final';
       }
@@ -956,7 +956,7 @@ var KnockoutRounds = (function () {
         WF: 'Winners Final',
         LF: 'Losers Final',
         GF: 'Grand Final',
-        'GF-R': 'Grand Final Reset',
+        'GF-R': 'Grand Final Rematch',
         'KO-PRELIM': 'Preliminary',
         'KO-L16': 'Round',
         'KO-QF': 'Quarter-finals',
@@ -1050,7 +1050,7 @@ var KnockoutRounds = (function () {
 
     /**
      * True when GF is decided and the losers-bracket finalist won — the only
-     * case where a Grand Final Reset is required / should be shown.
+     * case where a Grand Final Rematch is required / should be shown.
      * GF is generated as wo:WF (A) vs wo:LF (B).
      */
     grandFinalResetRequired: function (fixtures) {
