@@ -18,6 +18,8 @@
     <meta property="og:description" content="Upcoming match fixtures" />
     <meta property="og:type" content="website" />
     <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/feedback-report.css" />
+    <link rel="stylesheet" href="assets/css/feedback.css" />
     <link rel="stylesheet" href="assets/css/brief-message.css" />
     <link rel="stylesheet" href="assets/css/fixture-features.css" />
     <style>#filter-container.league-filter:not(.filters-visible),html.ierne-knockout-comp #filter-container{display:none!important}</style>
@@ -154,6 +156,9 @@
           </li>
           <li class="nav-admin-only" hidden aria-hidden="true">
             <a data-help="chrome.navAccounts" href="admin-accounts.html" target="_self">Accounts</a>
+          </li>
+          <li class="nav-account-admin-only" hidden>
+            <a data-help="chrome.navReports" href="feedback.html" target="_self">Reports</a>
           </li>
         </ul>
       </nav>
@@ -299,6 +304,8 @@
     </script>
     <script src="assets/js/utils/nav-active.js"></script>
     <script src="assets/js/components/jp-logo.js"></script>
+    <script src="assets/js/config/feedback-config.js"></script>
+    <script src="assets/js/components/feedback-report.js"></script>
     <!-- Only include nav-debug.js in development/debug mode when needed -->
     <!-- <script src="assets/js/utils/nav-debug.js"></script> -->
   </body>

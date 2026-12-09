@@ -45,6 +45,10 @@ document.addEventListener('DOMContentLoaded', function() {
   if (document.getElementById('adminAccountsRoot') && typeof AdminAccountsPage !== 'undefined') {
     AdminAccountsPage.init();
   }
+  // Reports (feedback.html): needs a signed-in account, not Admin Mode
+  if (document.getElementById('feedbackRoot') && typeof FeedbackPage !== 'undefined') {
+    FeedbackPage.init();
+  }
 
   // Page detection and initialization
   // Home page — current competitions carousel

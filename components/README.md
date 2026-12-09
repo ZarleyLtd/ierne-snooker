@@ -21,6 +21,7 @@ Contains all shared JavaScript includes:
 - `scripts.min.js` - Main site scripts
 - `window.themeMenuConfig` - Menu configuration object
 - `nav-active.js` - Navigation active state management
+- `feedback-config.js` + `feedback-report.js` - The report button (admin accounts only); the page head also needs `feedback-report.css` and `feedback.css` after `style.css`
 - `nav-debug.js` - Debug utility (commented out by default, only enable when debugging)
 
 ### `nav.html`
