@@ -1,4 +1,4 @@
-var CACHE = 'ierne-shell-v23';
+var CACHE = 'ierne-shell-v24';
 var SHELL = [
   './',
   './index.html',
@@ -8,11 +8,14 @@ var SHELL = [
   './handicaps.html',
   './top-breaks.html',
   './rules.html',
+  './feedback.html',
   './manifest.json',
   './assets/css/style.css',
   './assets/css/contextual-help.css',
   './assets/css/brief-message.css',
   './assets/css/fixture-features.css',
+  './assets/css/feedback-report.css',
+  './assets/css/feedback.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -39,6 +42,8 @@ var SHELL = [
   './assets/js/components/result-slip-upload.js',
   './assets/js/utils/knockout-bracket.js',
   './assets/js/components/league-standings.js',
+  './assets/js/config/feedback-config.js',
+  './assets/js/components/feedback-report.js',
   './assets/js/pages/index.js',
   './assets/js/pages/fixtures.js',
   './assets/js/pages/results.js',
@@ -46,6 +51,7 @@ var SHELL = [
   './assets/js/pages/handicaps.js',
   './assets/js/pages/top-breaks.js',
   './assets/js/pages/under-development.js',
+  './assets/js/pages/feedback.js',
   './assets/js/main.js'
 ];
 

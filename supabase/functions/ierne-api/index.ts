@@ -46,6 +46,9 @@
 // count in standings.
 // result_approved_by / result_approved_at record that later approval.
 //
+// Feedback reports (feedback.ts; player session, admin accounts only for now):
+//   submitFeedback, listFeedback, getFeedback, setFeedbackStatus, deleteFeedback
+//
 // Standings ordering (Ierne tiebreak chain):
 //   1. points desc
 //   2. frame_diff desc
@@ -71,6 +74,7 @@ import {
   whoAmIAccount,
   withinResultWindow,
 } from "./accounts.ts";
+import { dispatchFeedback, FEEDBACK_ACTIONS } from "./feedback.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -3382,6 +3386,16 @@ async function dispatchAdminAccount(envelope: PostEnvelope): Promise<Response> {
 async function dispatchPost(envelope: PostEnvelope, req: Request): Promise<Response> {
   if (PUBLIC_POST_ACTIONS.has(envelope.action)) {
     return dispatchAccount(envelope, req);
+  }
+  if (FEEDBACK_ACTIONS.has(envelope.action)) {
+    try {
+      return jsonResponse(
+        await dispatchFeedback(db(), storageClient(), envelope.action, envelope.sessionToken, envelope.data),
+      );
+    } catch (err) {
+      if (err instanceof ApiError) return errorResponse(err.message, err.status);
+      throw err;
+    }
   }
   if (PLAYER_RESULT_ACTIONS.has(envelope.action)) {
     switch (envelope.action) {

@@ -87,6 +87,7 @@ with all-zero rows.
 | ------------------------------------------------ | ---------------------------------------------------------------- |
 | `supabase/migrations/*.sql`                      | DDL applied via `supabase db push` or the apply_migration MCP.   |
 | `supabase/functions/ierne-api/index.ts`          | Edge Function source.                                            |
+| `supabase/functions/ierne-api/feedback.ts`       | Feedback report actions (table `feedback_reports`, bucket `ierne-snooker-feedback`). |
 | `supabase/config.toml`                           | Pins the function to the project and disables JWT.               |
 | `assets/js/config/app-config.js`                 | The function URL the frontend uses.                              |
 | `assets/js/utils/api-client.js`                  | Browser-side wrapper around `fetch` for the function.            |
@@ -161,6 +162,11 @@ error and admin mutations return `401 Unauthorized`.
 | `deletePlayer`         | `playerId` — rejected with `409` if referenced |
 | `deleteCompetition`    | `compId` — rejected with `409` if fixtures or child comps exist |
 | `deleteCompetitionGroup` | `compId`, `groupId` |
+| `submitFeedback`       | session of an admin account (not the Admin Mode PIN); `kind` (`bug`\|`idea`), `description` (≤ 5,000), `page`, `url` (secret parameters removed), `appVersion`, `context` (≤ 30 KB), `pageText` (≤ 60 KB), `images[]: { base64, mimeType }` (≤ 3, ≤ 1 MB each). 30 an hour per account. Returns `id` |
+| `listFeedback`         | any signed-in account: own reports; an admin account: all (`mine: true` for own). `status` (or `all`), `before`, `limit`. Returns `reports`, `counts`, `nextBefore`, `canReport`, `canReview` |
+| `getFeedback`          | the reporter or an admin account; `id`. Returns `report` with `context`, `pageText`, `images[]: { url }` (signed, 1 hour) |
+| `setFeedbackStatus`    | admin account; `id`, `status` (`new`\|`planned`\|`done`\|`declined`\|`duplicate`), optional `reviewNote`, `planRef`, `duplicateOf` (required for `duplicate`) |
+| `deleteFeedback`       | admin account, or the reporter while the report is `new`; `id`. Deletes its pictures too |
 
 Errors return `{ success: false, error: "..." }` with HTTP 4xx/5xx.
 

@@ -7,7 +7,8 @@ This directory contains the modular, component-based JavaScript that powers the 
 ```
 assets/js/
 ├── config/
-│   └── app-config.js          # Edge Function URL (single source of truth)
+│   ├── app-config.js          # Edge Function URL (single source of truth)
+│   └── feedback-config.js     # Settings for the shared report button (who may report, dialog classes)
 ├── utils/
 │   ├── api-client.js          # Fetch wrapper for the ierne-api Edge Function
 │   ├── admin-mode.js          # Unlock Admin Mode + nav visibility for admin links
@@ -18,6 +19,7 @@ assets/js/
 │   ├── knockout-rounds.js     # Knockout round codes/labels for admin fixtures
 │   └── player-slug.js         # Deterministic player_id slug (matches migration script)
 ├── components/
+│   ├── feedback-report.js     # Report button + dialog (synced from cursor-sites-shared; don't edit)
 │   ├── knockout-renderer.js   # Reusable knockout tournament display component
 │   └── league-standings.js    # Reusable league standings display component
 ├── pages/
@@ -33,8 +35,11 @@ assets/js/
 │   ├── admin-player.js        # Admin: edit single player + handicaps
 │   ├── admin-bulk-players.js  # Admin: bulk CSV players + handicaps
 │   ├── admin-competitions.js  # Admin: comps, groups, rosters, linked KO comps
+│   ├── feedback.js            # Reports page (bug and idea reports, review)
 │   ├── under-development.js   # Under development page
 │   └── league-leaders.js      # League leaders placeholder replacement
+├── vendor/
+│   └── modern-screenshot.js   # Screenshot library for reports (synced; loaded on first use)
 └── main.js                    # Main entry point & page router
 ```
 
