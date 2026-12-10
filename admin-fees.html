@@ -125,15 +125,16 @@
                   <label for="adminFeePaid">Paid</label>
                   <input type="checkbox" id="adminFeePaid" data-help="fees.paid" />
                 </div>
-                <div class="admin-form-row">
-                  <div class="admin-form-row__field">
-                    <label for="adminFeeAmount">Amount (€)</label>
-                    <input type="text" id="adminFeeAmount" inputmode="decimal" autocomplete="off" data-help="fees.amount" />
-                  </div>
-                  <div class="admin-form-row__field">
-                    <label for="adminFeeDate">Date paid</label>
-                    <input type="date" id="adminFeeDate" data-help="fees.date" />
-                  </div>
+                <div class="admin-form-group">
+                  <label for="adminFeeAmount">Amount (€)</label>
+                  <input type="text" id="adminFeeAmount" inputmode="decimal" autocomplete="off" data-help="fees.amount" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="adminFeeDate">Date paid</label>
+                  <span class="admin-fees-date">
+                    <input type="text" id="adminFeeDate" placeholder="9 Dec 2026" inputmode="text" autocomplete="off" spellcheck="false" data-help="fees.date" />
+                    <input type="date" id="adminFeeDatePicker" class="admin-fees-date__picker" aria-label="Choose the date paid" data-help="fees.datePicker" />
+                  </span>
                 </div>
                 <div class="admin-form-group">
                   <label for="adminFeeMethod">Method</label>
