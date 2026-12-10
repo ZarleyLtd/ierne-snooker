@@ -23,7 +23,7 @@ assets/js/
 │   ├── knockout-renderer.js   # Reusable knockout tournament display component
 │   └── league-standings.js    # Reusable league standings display component
 ├── pages/
-│   ├── index.js               # Home page (knockout display)
+│   ├── index.js               # Home page (knockout display; tap a score to enter it)
 │   ├── fixtures.js            # Fixtures page
 │   ├── results.js             # Results page
 │   ├── leagues.js             # Leagues page
@@ -34,7 +34,8 @@ assets/js/
 │   ├── admin-players.js       # Admin: player list
 │   ├── admin-player.js        # Admin: edit single player + handicaps
 │   ├── admin-bulk-players.js  # Admin: bulk CSV players + handicaps
-│   ├── admin-competitions.js  # Admin: comps, groups, rosters, linked KO comps
+│   ├── admin-competitions.js  # Admin: comps, groups, rosters, linked KO comps, entry fee
+│   ├── admin-fees.js          # Admin: Entry Fees (who has paid each comp's fee)
 │   ├── feedback.js            # Reports page (bug and idea reports, review)
 │   ├── under-development.js   # Under development page
 │   └── league-leaders.js      # League leaders placeholder replacement

@@ -919,10 +919,13 @@
   border: 1px solid var(--light);
   border-radius: calc(var(--border-radius) * 4);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  /* The header's ? and × sit in the dialog's top corners, not inside its padding. */
+  position: relative;
+  padding-top: 0.6rem; /* the title row starts level with the corner buttons */
 }
 
 .admin-modal--dark .admin-modal__header {
-  position: relative;
+  position: static;
   justify-content: center;
   border-bottom-color: var(--light);
   margin-bottom: 1.25em;
@@ -932,14 +935,26 @@
 .admin-modal--dark .admin-modal__header h2 {
   color: var(--text-color);
   font-size: 1.2rem;
+  line-height: 2.2rem; /* same height as the corner buttons, so all three line up */
   text-align: center;
+}
+
+.admin-modal--dark .admin-modal__header > .help-toggle {
+  top: 0.6rem;
+  left: 0.6rem;
 }
 
 .admin-modal--dark .admin-modal__close {
   position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--gray);
 }
 
@@ -1244,4 +1259,66 @@
   min-height: 2.5rem;
   box-sizing: border-box;
   justify-content: center;
+}
+
+/* Manage Comps: entry fee field, below the Type / Current row */
+.admin-form-group--entry-fee {
+  margin-top: 1rem;
+}
+
+/* Entry Fees page (admin-fees.html) */
+.admin-fees-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  align-items: flex-end;
+}
+
+.admin-fees-top > .admin-form-group {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.admin-fees-top .admin-form-group > label {
+  color: var(--text-color);
+}
+
+.admin-fees-fee__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.admin-fees-fee__row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-fees-fee__row .btn {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.admin-fees-summary {
+  margin: 0.25rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.admin-fees-row:not(.is-paid) .admin-fees-row__badge {
+  color: var(--warning-color);
+}
+
+.admin-fees-row.is-paid .admin-fees-row__badge {
+  color: var(--success-color);
+}
+
+.admin-fees-paid {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+#adminFeePaidByName {
+  margin-top: 0.5rem;
 }

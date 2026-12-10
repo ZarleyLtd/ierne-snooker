@@ -65,6 +65,10 @@ window.IerneHelpCatalog = {
       title: 'Bulk load fixtures',
       body: 'Paste match rows for one comp and group. A name that is not already a player is created and added to that roster. Unlock Admin Mode from the menu first.'
     },
+    'admin-fees': {
+      title: 'Entry fees',
+      body: 'Record who has paid the entry fee for a competition, how much, when, how, and who paid it. This page only records payments: it cannot add or remove players from a competition. Unlock Admin Mode from the menu first.'
+    },
     'admin-accounts': {
       title: 'Accounts',
       body: 'Issue a one-time registration code, revoke unused codes, and manage who is an admin or an approver. Unlock Admin Mode from the menu first.'
@@ -131,6 +135,10 @@ window.IerneHelpCatalog = {
     'chrome.navBulkFixtures': {
       title: 'Bulk load fixtures',
       body: 'Opens the CSV import for group matches. Shown only while Admin Mode is unlocked.'
+    },
+    'chrome.navEntryFees': {
+      title: 'Entry fees',
+      body: 'Opens the record of who has paid each competition’s entry fee. Shown only while Admin Mode is unlocked.'
     },
     'chrome.navAccounts': {
       title: 'Accounts',
@@ -212,6 +220,10 @@ window.IerneHelpCatalog = {
     'bracket.match': {
       title: 'Tie',
       body: 'One match in this round: the two players, or the place they come from, and the frames if a score is in.'
+    },
+    'bracket.enterScore': {
+      title: 'Enter score',
+      body: 'Opens Enter Score for this match. It shows on a match you may enter: one you play in, or any match in Admin Mode or as an approver, once both players are known.'
     },
 
     'fixtures.week': {
@@ -515,6 +527,70 @@ window.IerneHelpCatalog = {
     'adminComps.type': {
       title: 'Type',
       body: 'League comps use groups and a table. Knockout and Double-Eliminator comps use rounds and a roster of players. Double-Eliminator has winners and losers brackets.'
+    },
+    'adminComps.entryFee': {
+      title: 'Entry fee',
+      body: 'What one player pays to enter this comp. It is filled in as the amount when a payment is recorded on Entry Fees. Leave it blank if there is no fee.'
+    },
+    'fees.comp': {
+      title: 'Competition',
+      body: 'Choose which competition’s fees to see. The players listed are the ones in that competition.'
+    },
+    'fees.fee': {
+      title: 'Entry fee',
+      body: 'What one player pays to enter this competition, in euro. It is the starting amount when you record a payment, and is used to work out what is still owed. Leave it blank if there is no fee.'
+    },
+    'fees.feeSave': {
+      title: 'Save fee',
+      body: 'Saves the entry fee for this competition. Payments already recorded keep the amount they were saved with.'
+    },
+    'fees.summary': {
+      title: 'Summary',
+      body: 'How many players have paid, the total collected and, when a fee is set, how much is still owed.'
+    },
+    'fees.list': {
+      title: 'Players',
+      body: 'Everyone in this competition, unpaid first. Tap a player to record or change their payment.'
+    },
+    'fees.player': {
+      title: 'Player',
+      body: 'Shows whether this player has paid and the details. Tap to record or change the payment.'
+    },
+    'fees.dialog': {
+      title: 'Payment',
+      body: 'The entry fee payment for one player in this competition. Tick Paid, check the details, and save.'
+    },
+    'fees.paid': {
+      title: 'Paid',
+      body: 'Ticked when the fee has been paid. Ticking it fills in the competition’s fee, today’s date and the last method used, where they are blank.'
+    },
+    'fees.amount': {
+      title: 'Amount',
+      body: 'How much was paid, in euro, e.g. 10 or 7.50. It starts as the competition’s fee; change it for a part payment or a discount.'
+    },
+    'fees.date': {
+      title: 'Date paid',
+      body: 'The day the money was paid.'
+    },
+    'fees.method': {
+      title: 'Method',
+      body: 'How it was paid: cash, bank transfer, Revolut, card or other.'
+    },
+    'fees.paidBy': {
+      title: 'Paid by',
+      body: 'Who handed over the money, if not the player: pick another player, or choose Someone else and type a name.'
+    },
+    'fees.note': {
+      title: 'Note',
+      body: 'Anything else worth keeping about this payment.'
+    },
+    'fees.save': {
+      title: 'Save',
+      body: 'Saves this payment and closes the dialog.'
+    },
+    'fees.cancel': {
+      title: 'Cancel',
+      body: 'Closes the dialog without saving.'
     },
     'adminComps.current': {
       title: 'Current',

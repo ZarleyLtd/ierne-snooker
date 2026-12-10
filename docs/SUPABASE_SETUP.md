@@ -51,7 +51,14 @@ erDiagram
     players ||--o{ handicaps : has
     fixtures ||--o{ breaks : logs
     players ||--o{ breaks : "made by"
+    competitions ||--o{ entry_fees : "fees paid"
+    players ||--o{ entry_fees : pays
 ```
+
+`competitions.entry_fee_cents` is the comp's entry fee (optional). `entry_fees` holds one row per
+player per competition: `paid`, `amount_cents`, `paid_on`, `method` (`cash`\|`bank_transfer`\|`revolut`\|`card`\|`other`),
+who paid (`paid_by_player_id`, or `paid_by_name` for someone who isn't a player), `note`, `recorded_by`.
+Admin only, through the actions below (migration `20261210121216_ierne_snooker_entry_fees.sql`).
 
 ### Standings calculation
 
@@ -149,7 +156,10 @@ error and admin mutations return `401 Unauthorized`.
 | `upsertPlayer`         | `playerId`, `playerName`, `active` (optional, default true) |
 | `upsertCompetitionPlayer` | `compId`, `playerId`, `groupId`; or `remove: true` (refused while the player has fixtures in the comp) |
 | `upsertHandicap`       | `playerId`, `handicap`, `effectiveDate`; optional `handicapId` |
-| `upsertCompetition`    | `compId`, `name`, `competitionType` (`league`\|`knockout`), optional `parentCompId`, `startsOn`, `endsOn`, `isCurrent` |
+| `upsertCompetition`    | `compId`, `name`, `competitionType` (`league`\|`knockout`\|`double-eliminator`), optional `parentCompId`, `startsOn`, `endsOn`, `isCurrent`, `entryFeeCents` (changed only when sent; blank clears it) |
+| `getEntryFees`         | admin; `compId`. Returns `entryFeeCents`, `entrants[]` (every real player in the comp with their fee row, or blanks) and `players[]` (active players, for "paid by") |
+| `saveEntryFee`         | admin; `compId`, `playerId` (must be in the comp), `paid`, optional `amountCents`, `paidOn` (YYYY-MM-DD), `method`, `paidByPlayerId` or `paidByName`, `note`. Returns the same as `getEntryFees` |
+| `setCompetitionEntryFee` | admin; `compId`, `entryFeeCents` (blank clears it) |
 | `upsertCompetitionGroup` | `compId`, `groupId`, `name`, `displayOrder`; or `remove: true` |
 | `upsertFixture`        | optional `fixtureId`; `compId`, `stage` (`group`\|`knockout`), `roundLabel`, `playerAId`, `playerBId`; `groupId` required when `stage` is `group` |
 | `updateFixtureResult`  | `fixtureId`, `scoreA`, `scoreB`; optional `matchDate`. Admin, or a player in the match within 24 hours of `result_posted_at`. Knockout/DE: refused (409) to clear a result or change its winner once the winner or loser has played a later-round match |

@@ -42,6 +42,14 @@ var AdminCompetitionsPage = (function () {
     return entry.group != null ? entry.group : entry.groupId;
   }
 
+  /** "12", "12.5", "12,50", "€12" → cents; '' → null; NaN when not a sum of money. */
+  function parseEuroCents(text) {
+    var s = String(text == null ? '' : text).trim().replace(/^€\s*/, '').replace(',', '.');
+    if (!s) return null;
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+    return Math.round(parseFloat(s) * 100);
+  }
+
   function seq(steps) {
     return steps.reduce(function (chain, fn) {
       return chain.then(fn);
@@ -120,6 +128,7 @@ var AdminCompetitionsPage = (function () {
         cName: document.getElementById('adminCompName'),
         cType: document.getElementById('adminCompType'),
         cCur: document.getElementById('adminCompCurrent'),
+        cFee: document.getElementById('adminCompEntryFee'),
         cDelete: document.getElementById('adminCompDelete'),
         cSave: document.getElementById('adminCompSave'),
         deleteLeft: document.querySelector('#adminCompForm .admin-form-actions__left'),
@@ -451,19 +460,30 @@ var AdminCompetitionsPage = (function () {
       var id = me.resolveCompId(name);
       var competitionType = me.el.cType ? me.el.cType.value : 'league';
       var parentCompId = me.editing && me.editing.parentCompId ? me.editing.parentCompId : null;
-      return ApiClient.post('upsertCompetition', {
+      var payload = {
         compId: id,
         name: name,
         isCurrent: me.el.cCur ? me.el.cCur.checked : false,
         competitionType: competitionType,
         parentCompId: parentCompId,
-      }).then(function () {
+      };
+      if (me.el.cFee) {
+        var fee = parseEuroCents(me.el.cFee.value);
+        if (typeof fee === 'number' && isNaN(fee)) {
+          return Promise.reject(new Error('Enter the entry fee as an amount, e.g. 10 or 7.50, or leave it blank.'));
+        }
+        payload.entryFeeCents = fee;
+      }
+      return ApiClient.post('upsertCompetition', payload).then(function () {
         me.activeCompId = id;
         if (me.editing) me.editing.competitionType = competitionType;
         var c = me.competitions.find(function (x) {
           return x.compId === id;
         });
-        if (c) c.competitionType = competitionType;
+        if (c) {
+          c.competitionType = competitionType;
+          if ('entryFeeCents' in payload) c.entryFeeCents = payload.entryFeeCents;
+        }
       });
     },
 
@@ -856,6 +876,9 @@ var AdminCompetitionsPage = (function () {
       if (this.el.modalTitle) this.el.modalTitle.textContent = 'Edit Comp';
       if (this.el.cName) this.el.cName.value = c.name || '';
       if (this.el.cCur) this.el.cCur.checked = !!c.isCurrent;
+      if (this.el.cFee) {
+        this.el.cFee.value = c.entryFeeCents == null ? '' : (Number(c.entryFeeCents) / 100).toFixed(2);
+      }
       if (this.el.cType) {
         this.el.cType.value = normalizeCompetitionType(c);
       }

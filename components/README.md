@@ -24,6 +24,11 @@ Contains all shared JavaScript includes:
 - `feedback-config.js` + `feedback-report.js` - The report button (admin accounts only); the page head also needs `feedback-report.css` and `feedback.css` after `style.css`
 - `nav-debug.js` - Debug utility (commented out by default, only enable when debugging)
 
+### `result-dialog.html`
+**Location in pages:** Inside the page's `<article>`, in `fixtures.html` and `index.html`
+
+The Enter Score dialog (`#fixture-result-dialog`). `FixturesPage` in `assets/js/pages/fixtures.js` wires it up, both for the Fixtures list's V button and for tapping a score on the home page draw. A page that includes it also needs `fixture-features.css`, `image-compress.js` and `result-slip-upload.js`.
+
 ### `nav.html`
 **Note:** This component is embedded within `header.html`. It's kept separate for potential future use or if you need to use navigation independently.
 

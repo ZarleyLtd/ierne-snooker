@@ -49,6 +49,9 @@
 // Feedback reports (feedback.ts; player session, admin accounts only for now):
 //   submitFeedback, listFeedback, getFeedback, setFeedbackStatus, deleteFeedback
 //
+// Entry fees (fees.ts; admin): getEntryFees, saveEntryFee, setCompetitionEntryFee.
+// upsertCompetition also takes entryFeeCents (changed only when sent).
+//
 // Standings ordering (Ierne tiebreak chain):
 //   1. points desc
 //   2. frame_diff desc
@@ -75,6 +78,7 @@ import {
   withinResultWindow,
 } from "./accounts.ts";
 import { dispatchFeedback, FEEDBACK_ACTIONS } from "./feedback.ts";
+import { dispatchFees, FEE_ACTIONS, optCents } from "./fees.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -223,6 +227,7 @@ type CompetitionRow = {
   is_current: boolean;
   competition_type: "league" | "knockout" | "double-eliminator";
   parent_competition_id: string | null;
+  entry_fee_cents?: number | null;
 };
 
 type GroupRow = {
@@ -1413,7 +1418,7 @@ async function handleGetCompetitions(): Promise<Response> {
     select competition_id, name,
            to_char(starts_on, 'YYYY-MM-DD') as starts_on,
            to_char(ends_on, 'YYYY-MM-DD') as ends_on,
-           is_current, competition_type, parent_competition_id
+           is_current, competition_type, parent_competition_id, entry_fee_cents
       from ierne_snooker.competitions
       order by starts_on desc nulls last, competition_id desc
   `;
@@ -1427,6 +1432,7 @@ async function handleGetCompetitions(): Promise<Response> {
       isCurrent: r.is_current,
       competitionType: r.competition_type,
       parentCompId: r.parent_competition_id,
+      entryFeeCents: r.entry_fee_cents ?? null,
     })),
   });
 }
@@ -1956,6 +1962,10 @@ const ADMIN_POST_ACTIONS = new Set([
   "disableAccount",
   "setAccountAdmin",
   "setAccountApprover",
+  // Entry fees (fees.ts)
+  "getEntryFees",
+  "saveEntryFee",
+  "setCompetitionEntryFee",
 ]);
 
 const PUBLIC_POST_ACTIONS = new Set([
@@ -2234,16 +2244,25 @@ async function handleUpsertCompetition(data: Record<string, unknown>): Promise<R
   const parentCompId = data.parentCompId != null && data.parentCompId !== ""
     ? String(data.parentCompId).trim()
     : null;
+  // The entry fee changes only when the caller sends it (blank clears it).
+  const hasFee = Object.prototype.hasOwnProperty.call(data, "entryFeeCents");
+  let entryFeeCents: number | null = null;
+  try {
+    entryFeeCents = hasFee ? optCents(data.entryFeeCents, "Entry fee") : null;
+  } catch (err) {
+    if (err instanceof ApiError) return errorResponse(err.message, err.status);
+    throw err;
+  }
 
   const sql = db();
   await sql.begin(async (tx) => {
     await tx`
       insert into ierne_snooker.competitions (
         competition_id, name, starts_on, ends_on, is_current,
-        competition_type, parent_competition_id
+        competition_type, parent_competition_id, entry_fee_cents
       ) values (
         ${compId}, ${name}, ${startsOn}, ${endsOn}, ${isCurrent},
-        ${competitionType}, ${parentCompId}
+        ${competitionType}, ${parentCompId}, ${entryFeeCents}
       )
       on conflict (competition_id) do update set
         name = excluded.name,
@@ -2252,6 +2271,8 @@ async function handleUpsertCompetition(data: Record<string, unknown>): Promise<R
         is_current = excluded.is_current,
         competition_type = excluded.competition_type,
         parent_competition_id = excluded.parent_competition_id,
+        entry_fee_cents = case when ${hasFee} then excluded.entry_fee_cents
+                               else ierne_snooker.competitions.entry_fee_cents end,
         updated_at = now()
     `;
   });
@@ -3430,6 +3451,17 @@ async function dispatchPost(envelope: PostEnvelope, req: Request): Promise<Respo
     envelope.action === "setAccountApprover"
   ) {
     return dispatchAdminAccount(envelope);
+  }
+  if (FEE_ACTIONS.has(envelope.action)) {
+    try {
+      const session = typeof envelope.sessionToken === "string" ? envelope.sessionToken.trim() : "";
+      const actor = session ? await readPlayerSession(db(), session) : null;
+      const recordedBy = actor?.isAdmin ? actor.handle : "Admin Mode";
+      return jsonResponse(await dispatchFees(db(), envelope.action, envelope.data, recordedBy));
+    } catch (err) {
+      if (err instanceof ApiError) return errorResponse(err.message, err.status);
+      throw err;
+    }
   }
   switch (envelope.action) {
     case "adminLogin": return handleAdminLogin(envelope.data);

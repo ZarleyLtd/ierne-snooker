@@ -641,6 +641,24 @@ var KnockoutBracket = (function () {
     });
   }
 
+  /** Tapping a score (or its "–") opens the Enter Score dialog for the match. */
+  function bindEnterScore(scoreEl, openResult, label) {
+    scoreEl.classList.add('ko-bracket-match__score--enter');
+    scoreEl.setAttribute('role', 'button');
+    scoreEl.setAttribute('tabindex', '0');
+    scoreEl.setAttribute('data-help', 'bracket.enterScore');
+    scoreEl.setAttribute('aria-label', label);
+    function onActivate(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openResult();
+    }
+    scoreEl.addEventListener('click', onActivate);
+    scoreEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') onActivate(e);
+    });
+  }
+
   function renderMatchCard(match, winnersByCode, opts) {
     opts = opts || {};
     var card = document.createElement('article');
@@ -655,6 +673,12 @@ var KnockoutBracket = (function () {
     if (isBye) card.classList.add('ko-bracket-match--bye');
 
     var sc = parseScores(match);
+    // opts.resultOpener(match) gives a function when this user may enter the result here.
+    var openResult =
+      !isBye && typeof opts.resultOpener === 'function' ? opts.resultOpener(match) : null;
+    if (openResult) card.classList.add('ko-bracket-match--enterable');
+    var names = [];
+    var scoreEls = [];
     [
       { slot: 'a', score: sc.scoreA },
       { slot: 'b', score: sc.scoreB },
@@ -677,6 +701,7 @@ var KnockoutBracket = (function () {
       var nameEl = document.createElement('span');
       nameEl.className = 'ko-bracket-match__name';
       nameEl.textContent = displayName;
+      names.push(displayName);
       bindHandicapBrief(
         nameEl,
         realPlayerIdForSlot(match, row.slot, opts.fixtures),
@@ -688,12 +713,20 @@ var KnockoutBracket = (function () {
       score.className = 'ko-bracket-match__score';
       score.textContent =
         sc.hasResult && row.score != null ? String(row.score) : '–';
-      if (!sc.hasResult) score.setAttribute('aria-hidden', 'true');
+      if (!sc.hasResult && !openResult) score.setAttribute('aria-hidden', 'true');
+      scoreEls.push(score);
 
       line.appendChild(nameEl);
       line.appendChild(score);
       card.appendChild(line);
     });
+    if (openResult) {
+      var label =
+        (sc.hasResult ? 'Change result for ' : 'Enter result for ') + names.join(' vs ');
+      scoreEls.forEach(function (el) {
+        bindEnterScore(el, openResult, label);
+      });
+    }
 
     var matchCode = String(match['Game Week'] || '').trim();
     var loserStub = loserStubLabelForMatch(match, opts.stubByCode);
@@ -1274,6 +1307,7 @@ var KnockoutBracket = (function () {
 
     var cardOpts = Object.assign({}, trackOptions.cardOpts || {});
     if (trackOptions.appendGfStub) cardOpts.inlineGfStub = true;
+    if (typeof trackOptions.resultOpener === 'function') cardOpts.resultOpener = trackOptions.resultOpener;
     stages.forEach(function (stage, idx) {
       if (idx > 0) {
         scrollTrack.appendChild(renderConnector(stages[idx - 1], stage, layoutSlots));
@@ -1443,6 +1477,7 @@ var KnockoutBracket = (function () {
             winnersByCode,
             {
               stageNav: stageNav,
+              resultOpener: options.resultOpener,
               trackLabel: 'Winners bracket',
               appendGfStub: true,
               cardOpts: {
@@ -1460,6 +1495,7 @@ var KnockoutBracket = (function () {
             winnersByCode,
             {
               stageNav: stageNav,
+              resultOpener: options.resultOpener,
               trackLabel: 'Losers bracket',
               appendGfStub: true,
               cardOpts: {
@@ -1491,6 +1527,7 @@ var KnockoutBracket = (function () {
             winnersByCode,
             {
               stageNav: stageNav,
+              resultOpener: options.resultOpener,
               trackLabel: 'Grand Final',
               championName: championName,
               cardOpts: { losersByCode: losersByCode, fixtures: fixtures },
@@ -1503,6 +1540,7 @@ var KnockoutBracket = (function () {
       buildTracks(stages).forEach(function (track) {
         renderTrack(track, root, winnersByCode, {
           stageNav: stageNav,
+          resultOpener: options.resultOpener,
           trackLabel: track.label || '',
           cardOpts: { losersByCode: losersByCode, fixtures: fixtures },
         });

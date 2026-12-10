@@ -332,3 +332,21 @@ button.player-inline-link:active {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* Draw: a score the user may enter (home page) opens Enter Score when tapped. */
+.ko-bracket-match__score--enter {
+  min-width: 1.9rem;
+  margin: -0.25rem -0.3rem -0.25rem 0;
+  padding: 0.2rem 0.45rem;
+  text-align: center;
+  border: 1px dashed rgba(22, 145, 121, 0.7);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ko-bracket-match__score--enter:hover,
+.ko-bracket-match__score--enter:focus-visible {
+  background: rgba(22, 145, 121, 0.25);
+  border-style: solid;
+  outline: none;
+}
