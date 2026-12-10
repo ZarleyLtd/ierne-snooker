@@ -550,7 +550,7 @@ window.IerneHelpCatalog = {
     },
     'fees.list': {
       title: 'Players',
-      body: 'Everyone in this competition, unpaid first. Tap a player to record or change their payment.'
+      body: 'Everyone in this competition: unpaid first, then paid with the latest payment first. Tap a player to record or change their payment.'
     },
     'fees.player': {
       title: 'Player',
@@ -570,7 +570,11 @@ window.IerneHelpCatalog = {
     },
     'fees.date': {
       title: 'Date paid',
-      body: 'The day the money was paid.'
+      body: 'The day the money was paid, e.g. 9 Dec 2026. You can also type 9/12/2026, or use the calendar button.'
+    },
+    'fees.datePicker': {
+      title: 'Calendar',
+      body: 'Pick the date paid from a calendar instead of typing it.'
     },
     'fees.method': {
       title: 'Method',

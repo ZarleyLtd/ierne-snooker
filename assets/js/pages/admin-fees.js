@@ -106,6 +106,7 @@ var AdminFeesPage = (function () {
         paid: document.getElementById('adminFeePaid'),
         amount: document.getElementById('adminFeeAmount'),
         date: document.getElementById('adminFeeDate'),
+        datePicker: document.getElementById('adminFeeDatePicker'),
         method: document.getElementById('adminFeeMethod'),
         paidBy: document.getElementById('adminFeePaidBy'),
         paidByName: document.getElementById('adminFeePaidByName'),
@@ -150,6 +151,12 @@ var AdminFeesPage = (function () {
       });
       this.el.paid.addEventListener('change', function () {
         if (me.el.paid.checked) me.fillPaidDefaults();
+      });
+      this.el.date.addEventListener('blur', function () {
+        me.normalizeDate();
+      });
+      this.el.datePicker.addEventListener('change', function () {
+        if (me.el.datePicker.value) me.setDate(me.el.datePicker.value);
       });
       this.el.paidBy.addEventListener('change', function () {
         me.syncPaidByName();
@@ -293,10 +300,18 @@ var AdminFeesPage = (function () {
           '<p class="admin-player-picks__hint"><em>No players in this competition yet. Add them on Manage Comps.</em></p>';
         return;
       }
-      // Unpaid first, then by name (the server sends them by name).
-      entrants.sort(function (a, b) {
-        return (a.paid ? 1 : 0) - (b.paid ? 1 : 0);
-      });
+      // Unpaid first, by name (the server sends them by name); then paid, latest payment first.
+      entrants = entrants
+        .filter(function (e) {
+          return !e.paid;
+        })
+        .concat(
+          paid.slice().sort(function (a, b) {
+            var byDate = String(b.paidOn || '').localeCompare(String(a.paidOn || ''));
+            if (byDate) return byDate;
+            return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+          })
+        );
       var me = this;
       this.el.list.innerHTML = entrants
         .map(function (e) {
@@ -386,11 +401,32 @@ var AdminFeesPage = (function () {
       if (other && !this.el.paidByName.value) this.el.paidByName.focus();
     },
 
+    /** Shows an ISO date as "9 Dec 2026" (blank clears it) and keeps the calendar in step. */
+    setDate: function (iso) {
+      iso = iso || '';
+      this.el.datePicker.value = iso;
+      this.el.date.value =
+        iso && typeof Formatters !== 'undefined' ? Formatters.formatMatchDateDisplay(iso) || iso : iso;
+    },
+
+    /** The typed date as YYYY-MM-DD: '' when blank, null when it isn't a date. */
+    dateISO: function () {
+      var raw = this.el.date.value.trim();
+      if (!raw) return '';
+      return (typeof Formatters !== 'undefined' && Formatters.parseMatchDateToISO(raw)) || null;
+    },
+
+    /** Rewrites a typed date ("9/12/2026", "9 december 2026") as "9 Dec 2026". */
+    normalizeDate: function () {
+      var iso = this.dateISO();
+      if (iso) this.setDate(iso);
+    },
+
     /** Amount = the competition's fee, date = today, method = the last one used, where blank. */
     fillPaidDefaults: function () {
       var fee = this.data ? this.data.entryFeeCents : null;
       if (!this.el.amount.value && fee != null) this.el.amount.value = euroInput(fee);
-      if (!this.el.date.value) this.el.date.value = todayISO();
+      if (!this.el.date.value) this.setDate(todayISO());
       if (!this.el.method.value) this.el.method.value = storageGet(METHOD_KEY) || '';
     },
 
@@ -401,7 +437,7 @@ var AdminFeesPage = (function () {
       this.el.title.textContent = e.playerName;
       this.el.paid.checked = e.paid || !e.updatedAt; // a first record starts as paid
       this.el.amount.value = euroInput(e.amountCents);
-      this.el.date.value = e.paidOn || '';
+      this.setDate(e.paidOn || '');
       this.el.method.value = e.method || '';
       this.el.note.value = e.note || '';
       this.renderPaidByOptions(e);
@@ -438,6 +474,11 @@ var AdminFeesPage = (function () {
         this.dialogMsg('Enter the amount as e.g. 10 or 7.50.', true);
         return;
       }
+      var paidOn = this.dateISO();
+      if (paidOn === null) {
+        this.dialogMsg('Enter the date paid as e.g. 9 Dec 2026.', true);
+        return;
+      }
       var paidBy = this.el.paidBy.value;
       var other = paidBy === SOMEONE_ELSE;
       var paidByName = other ? this.el.paidByName.value.trim() : '';
@@ -453,7 +494,7 @@ var AdminFeesPage = (function () {
         playerId: playerId,
         paid: this.el.paid.checked,
         amountCents: cents,
-        paidOn: this.el.date.value || null,
+        paidOn: paidOn || null,
         method: method || null,
         paidByPlayerId: other ? null : paidBy || null,
         paidByName: paidByName || null,
