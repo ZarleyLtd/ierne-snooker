@@ -213,6 +213,10 @@ window.IerneHelpCatalog = {
       title: 'Tie',
       body: 'One match in this round: the two players, or the place they come from, and the frames if a score is in.'
     },
+    'bracket.enterScore': {
+      title: 'Enter score',
+      body: 'Opens Enter Score for this match. It shows on a match you may enter: one you play in, or any match in Admin Mode or as an approver, once both players are known.'
+    },
 
     'fixtures.week': {
       title: 'Week or round',

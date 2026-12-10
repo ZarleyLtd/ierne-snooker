@@ -23,7 +23,7 @@ assets/js/
 │   ├── knockout-renderer.js   # Reusable knockout tournament display component
 │   └── league-standings.js    # Reusable league standings display component
 ├── pages/
-│   ├── index.js               # Home page (knockout display)
+│   ├── index.js               # Home page (knockout display; tap a score to enter it)
 │   ├── fixtures.js            # Fixtures page
 │   ├── results.js             # Results page
 │   ├── leagues.js             # Leagues page

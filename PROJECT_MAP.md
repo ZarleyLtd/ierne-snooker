@@ -32,7 +32,7 @@ No heavy frameworks. Focus on speed, clean SEO, and simple updates.
 - **Responsive**: Mobile-first design (Snooker players check scores on phones).
 
 ## Page Navigation
-- **Home (`index.html`)**: Latest news and knockout tournament results.
+- **Home (`index.html`)**: Latest news and knockout tournament results. On a draw, anyone allowed to enter a match's result can tap its score to open Enter Score.
 - **Leagues (`leagues.html`)**: League standings for League A and League B.
 - **Fixtures (`fixtures.html`)**: Upcoming match fixtures.
 - **Results (`results.html`)**: Match results.
@@ -42,7 +42,7 @@ No heavy frameworks. Focus on speed, clean SEO, and simple updates.
 - **Reports (`feedback.html`)**: Bug and idea reports sent with the report button (bottom left, admin accounts only), their status and the reply; an admin account reviews them here. Page script `assets/js/pages/feedback.js`.
 
 ## Page to files (for reviewing feedback reports)
-A report's `page` is the page's `body[data-page]`. Each page is `<data-page>.html` (`home` is `index.html`, `error` is `404.html`) with its module in `assets/js/pages/` (`index.js`, `fixtures.js`, `results.js`, `leagues.js`, `handicaps.js`, `top-breaks.js`, `admin-*.js`, `feedback.js`), routed by `assets/js/main.js`. Shared pieces: menu and footer in `components/`, sign-in in `utils/player-session.js`, Admin Mode in `utils/admin-mode.js`, result entry in `pages/fixtures.js` and `components/result-slip-upload.js`, brackets in `components/knockout-renderer.js` and `utils/knockout-bracket.js`, standings in `components/league-standings.js`. Server: `supabase/functions/ierne-api/index.ts` (reports in `feedback.ts`, accounts in `accounts.ts`).
+A report's `page` is the page's `body[data-page]`. Each page is `<data-page>.html` (`home` is `index.html`, `error` is `404.html`) with its module in `assets/js/pages/` (`index.js`, `fixtures.js`, `results.js`, `leagues.js`, `handicaps.js`, `top-breaks.js`, `admin-*.js`, `feedback.js`), routed by `assets/js/main.js`. Shared pieces: menu and footer in `components/`, sign-in in `utils/player-session.js`, Admin Mode in `utils/admin-mode.js`, result entry in `pages/fixtures.js` and `components/result-slip-upload.js` (dialog markup in `components/result-dialog.html`, used on Fixtures and on the home page draw), brackets in `components/knockout-renderer.js` and `utils/knockout-bracket.js`, standings in `components/league-standings.js`. Server: `supabase/functions/ierne-api/index.ts` (reports in `feedback.ts`, accounts in `accounts.ts`).
 
 ## Out of Bounds (Publii Hangover)
 - DO NOT create `authors/`, `tags/`, or root-level `page/` folders (but `/assets/js/pages/` is correct).
