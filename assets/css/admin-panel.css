@@ -1260,3 +1260,65 @@
   box-sizing: border-box;
   justify-content: center;
 }
+
+/* Manage Comps: entry fee field, below the Type / Current row */
+.admin-form-group--entry-fee {
+  margin-top: 1rem;
+}
+
+/* Entry Fees page (admin-fees.html) */
+.admin-fees-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  align-items: flex-end;
+}
+
+.admin-fees-top > .admin-form-group {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.admin-fees-top .admin-form-group > label {
+  color: var(--text-color);
+}
+
+.admin-fees-fee__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.admin-fees-fee__row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-fees-fee__row .btn {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.admin-fees-summary {
+  margin: 0.25rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.admin-fees-row:not(.is-paid) .admin-fees-row__badge {
+  color: var(--warning-color);
+}
+
+.admin-fees-row.is-paid .admin-fees-row__badge {
+  color: var(--success-color);
+}
+
+.admin-fees-paid {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+#adminFeePaidByName {
+  margin-top: 0.5rem;
+}

@@ -45,6 +45,9 @@ document.addEventListener('DOMContentLoaded', function() {
   if (document.getElementById('adminAccountsRoot') && typeof AdminAccountsPage !== 'undefined') {
     AdminAccountsPage.init();
   }
+  if (document.getElementById('adminFeesRoot') && typeof AdminFeesPage !== 'undefined') {
+    AdminFeesPage.init();
+  }
   // Reports (feedback.html): needs a signed-in account, not Admin Mode
   if (document.getElementById('feedbackRoot') && typeof FeedbackPage !== 'undefined') {
     FeedbackPage.init();

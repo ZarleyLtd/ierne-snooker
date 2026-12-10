@@ -34,7 +34,8 @@ assets/js/
 │   ├── admin-players.js       # Admin: player list
 │   ├── admin-player.js        # Admin: edit single player + handicaps
 │   ├── admin-bulk-players.js  # Admin: bulk CSV players + handicaps
-│   ├── admin-competitions.js  # Admin: comps, groups, rosters, linked KO comps
+│   ├── admin-competitions.js  # Admin: comps, groups, rosters, linked KO comps, entry fee
+│   ├── admin-fees.js          # Admin: Entry Fees (who has paid each comp's fee)
 │   ├── feedback.js            # Reports page (bug and idea reports, review)
 │   ├── under-development.js   # Under development page
 │   └── league-leaders.js      # League leaders placeholder replacement
