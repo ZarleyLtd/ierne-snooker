@@ -1,7 +1,8 @@
 // feedback.html: the Reports page. Bugs and ideas sent with the report button
 // (components/feedback-report.js, settings in config/feedback-config.js). A reporter sees their own
 // reports, with their status and the reply. An admin account sees every report, sets its status and
-// reply, and can delete it. A reporter can delete their own report while it is still New.
+// reply, and can edit or delete it. A reporter can edit (kind, text, marks on the pictures, added
+// pictures) or delete their own report while it is still New.
 // Spec: cursor-sites-shared/feedback/FEEDBACK_REPORT.md. Server: supabase/functions/ierne-api/feedback.ts.
 
 var FeedbackPage = (function () {
@@ -40,6 +41,17 @@ var FeedbackPage = (function () {
   function firstLine(text) {
     var line = String(text || '').split('\n')[0].trim();
     return line.length > 140 ? line.slice(0, 137) + '…' : line;
+  }
+
+  var PENS = [
+    { color: '#facc15', name: 'yellow' },
+    { color: '#e11d48', name: 'red' }
+  ];
+
+  /** A small pen button that opens the mark view drawing in its colour. */
+  function penButton(pen) {
+    return '<button type="button" class="feedback-pen js-fb-mark" data-color="' + pen.color + '" aria-label="Draw on it in ' + pen.name + '" title="Draw in ' + pen.name + '" data-help="feedback.markSent">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="' + pen.color + '" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>';
   }
 
   function safeUrl(url) {
@@ -218,6 +230,61 @@ var FeedbackPage = (function () {
       );
     },
 
+    /**
+     * The pictures, for whoever may change the report: each stored one with the pens (shown marked once
+     * drawn on), the ones added here with the pens and Remove, and Attach while there is room.
+     */
+    picturesHtml: function (r) {
+      var marked = this.marked, added = this.added;
+      var max = FeedbackReport.maxImages || 3;
+      var html = (r.images || []).map(function (im, i) {
+        if (!im.url) return '<em>Picture ' + (i + 1) + ' is missing</em>';
+        var img = '<img src="' + esc(marked[i] || im.url) + '" alt="Picture ' + (i + 1) + '">';
+        return '<figure class="feedback-detail__pic' + (marked[i] ? ' is-marked' : '') + '" data-pic="s' + i + '">' +
+          (marked[i] ? '<a>' + img + '</a>' : '<a href="' + esc(im.url) + '" target="_blank" rel="noopener">' + img + '</a>') +
+          '<figcaption class="feedback-detail__pens">' + PENS.map(penButton).join('') + '</figcaption></figure>';
+      }).join('') + added.map(function (u, i) {
+        return '<figure class="feedback-detail__pic is-new" data-pic="a' + i + '"><a><img src="' + esc(u) + '" alt="Added picture ' + (i + 1) + '"></a>' +
+          '<figcaption class="feedback-detail__pens">' + PENS.map(penButton).join('') +
+          '<button type="button" class="feedback-pen js-fb-remove" aria-label="Remove this picture" title="Remove">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
+          '</figcaption></figure>';
+      }).join('');
+      if ((r.images || []).length + added.length < max) {
+        html += '<p class="feedback-detail__attach"><button type="button" class="btn admin-ac-btn js-fb-attach" data-help="feedback.attach">Attach a picture</button></p>';
+      }
+      return html;
+    },
+
+    editHtml: function (r) {
+      function kind(value, label) {
+        return '<label><input type="radio" name="feedbackEditKind" value="' + value + '"' + (r.kind === value ? ' checked' : '') + '> ' + label + '</label>';
+      }
+      return '<div class="feedback-detail__kind" role="radiogroup" aria-label="Kind" data-help="feedback.edit">' + kind('bug', 'Bug') + kind('idea', 'Idea') + '</div>' +
+        '<div class="field"><label for="feedbackEditDescription">Description</label>' +
+        '<textarea id="feedbackEditDescription" rows="5" maxlength="5000" data-help="feedback.edit">' + esc(r.description) + '</textarea></div>' +
+        '<div class="feedback-detail__images" id="feedbackPics" data-help="feedback.images">' + this.picturesHtml(r) + '</div>' +
+        '<input type="file" accept="image/*" hidden id="feedbackFile">';
+    },
+
+    /** A pen (draw in its colour), Remove (an added picture) or Attach a picture. */
+    editPicture: function (r, btn) {
+      var me = this;
+      var redraw = function () { document.getElementById('feedbackPics').innerHTML = me.picturesHtml(r); };
+      if (btn.classList.contains('js-fb-attach')) { document.getElementById('feedbackFile').click(); return; }
+      var key = btn.closest('[data-pic]').getAttribute('data-pic');
+      var i = Number(key.slice(1));
+      var stored = key.charAt(0) === 's';
+      if (btn.classList.contains('js-fb-remove')) { me.added.splice(i, 1); redraw(); return; }
+      var src = stored ? (me.marked[i] || r.images[i].url) : me.added[i];
+      FeedbackReport.markPicture(src, { color: btn.getAttribute('data-color') }).then(function (u) {
+        if (!u) return;
+        if (stored) me.marked[i] = u;
+        else me.added[i] = u;
+        redraw();
+      }).catch(function (err) { me.modalMsg(err.message || 'Could not open the picture', true); });
+    },
+
     openReport: function (id, anchor) {
       var me = this;
       var account = PlayerSession.account() || {};
@@ -227,12 +294,16 @@ var FeedbackPage = (function () {
           var url = safeUrl(r.url);
           var mine = !!account.handle && r.reporterHandle === account.handle;
           var mayDelete = me.canReview || (mine && r.status === 'new');
+          // The reporter while New, or an admin: the same rule as editFeedback and deleteFeedback.
+          var canEdit = mayDelete && !!(window.FeedbackReport && FeedbackReport.markPicture);
+          me.marked = {};   // stored picture index -> marked JPEG data URL, sent on Save
+          me.added = [];    // pictures added here (JPEG data URLs), sent on Save
           me.open = r;
           me.el.title.textContent = (r.kind === 'idea' ? 'Idea' : 'Bug') + ' · ' + statusLabel(r.status);
           me.el.body.innerHTML =
             '<p class="feedback-detail__meta">' + esc(formatWhen(r.createdAt)) + (me.canReview ? ' · by ' + esc(r.reporterHandle) : '') + '</p>' +
-            '<div class="feedback-detail__desc">' + esc(r.description) + '</div>' +
-            (r.images && r.images.length
+            (canEdit ? me.editHtml(r) : '<div class="feedback-detail__desc">' + esc(r.description) + '</div>') +
+            (!canEdit && r.images && r.images.length
               ? '<div class="feedback-detail__images" data-help="feedback.images">' + r.images.map(function (im, i) {
                 return im.url
                   ? '<a href="' + esc(im.url) + '" target="_blank" rel="noopener"><img src="' + esc(im.url) + '" alt="Picture ' + (i + 1) + '"></a>'
@@ -245,7 +316,8 @@ var FeedbackPage = (function () {
             '<details class="feedback-detail__more" data-help="feedback.captured"><summary>What was captured</summary>' + me.factsHtml(r) + '</details>' +
             '<p id="feedbackModalMsg" class="msg" hidden></p>' +
             '<div class="feedback-detail__actions">' +
-            (me.canReview ? '<button type="button" class="btn admin-ac-btn" id="feedbackSave" data-help="feedback.save">Save</button>' : '') +
+            (canEdit || me.canReview ? '<button type="button" class="btn admin-ac-btn" id="feedbackSave" data-help="feedback.save">Save</button>' +
+              '<button type="button" class="btn admin-ac-btn" id="feedbackCancel">Cancel</button>' : '') +
             (mayDelete ? '<button type="button" class="btn admin-ac-btn btn-danger" id="feedbackDelete" data-help="feedback.delete">Delete this report</button>' : '') +
             '</div>';
           if (me.canReview) {
@@ -253,7 +325,25 @@ var FeedbackPage = (function () {
             statusSel.addEventListener('change', function () {
               me.el.body.querySelector('.js-dup').hidden = statusSel.value !== 'duplicate';
             });
-            document.getElementById('feedbackSave').addEventListener('click', function () { me.save(r); });
+          }
+          var saveBtn = document.getElementById('feedbackSave');
+          if (saveBtn) saveBtn.addEventListener('click', function () { me.save(r); });
+          var cancelBtn = document.getElementById('feedbackCancel');
+          if (cancelBtn) cancelBtn.addEventListener('click', function () { me.closeReport(); });
+          if (canEdit) {
+            document.getElementById('feedbackPics').addEventListener('click', function (e) {
+              var b = e.target.closest('.js-fb-mark, .js-fb-remove, .js-fb-attach');
+              if (b) me.editPicture(r, b);
+            });
+            document.getElementById('feedbackFile').addEventListener('change', function (e) {
+              var file = e.target.files && e.target.files[0];
+              e.target.value = '';
+              if (!file) return;
+              FeedbackReport.compressPicture(file).then(function (u) {
+                me.added.push(u);
+                document.getElementById('feedbackPics').innerHTML = me.picturesHtml(r);
+              }).catch(function (err) { me.modalMsg(err.message || 'Could not read the picture', true); });
+            });
           }
           var del = document.getElementById('feedbackDelete');
           if (del) del.addEventListener('click', function () { me.remove(r); });
@@ -286,15 +376,36 @@ var FeedbackPage = (function () {
 
     save: function (r) {
       var me = this;
-      var status = document.getElementById('feedbackReviewStatus').value;
-      var data = {
-        id: r.id,
-        status: status,
-        reviewNote: document.getElementById('feedbackReviewNote').value,
-        duplicateOf: status === 'duplicate' ? document.getElementById('feedbackReviewDup').value.trim() : ''
-      };
+      var work = Promise.resolve();
+      var descEl = document.getElementById('feedbackEditDescription');
+      if (descEl) {
+        var description = descEl.value.trim();
+        if (!description) { this.modalMsg('Describe the bug or idea', true); return; }
+        var checked = this.el.body.querySelector('input[name="feedbackEditKind"]:checked');
+        var kind = checked ? checked.value : r.kind;
+        var images = Object.keys(this.marked).map(function (i) {
+          return { index: Number(i), base64: me.marked[i], mimeType: 'image/jpeg' };
+        });
+        var addImages = this.added.map(function (u) { return { base64: u, mimeType: 'image/jpeg' }; });
+        if (kind !== r.kind || description !== r.description || images.length || addImages.length) {
+          var edit = { id: r.id, kind: kind, description: description };
+          if (images.length) edit.images = images;
+          if (addImages.length) edit.addImages = addImages;
+          work = ApiClient.post('editFeedback', edit);
+        }
+      }
+      if (this.canReview) {
+        var status = document.getElementById('feedbackReviewStatus').value;
+        var data = {
+          id: r.id,
+          status: status,
+          reviewNote: document.getElementById('feedbackReviewNote').value,
+          duplicateOf: status === 'duplicate' ? document.getElementById('feedbackReviewDup').value.trim() : ''
+        };
+        work = work.then(function () { return ApiClient.post('setFeedbackStatus', data); });
+      }
       this.modalMsg('Saving…', false);
-      ApiClient.post('setFeedbackStatus', data)
+      work
         .then(function () {
           me.closeReport();
           me.flash('Report saved.', false);

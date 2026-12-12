@@ -922,7 +922,19 @@ window.IerneHelpCatalog = {
     },
     'feedback.save': {
       title: 'Save',
-      body: 'Saves the status and the reply. The reporter sees them on their Reports page.'
+      body: 'Saves your changes to the report (kind, description, pictures) and, for an admin, the status and the reply. The reporter sees them on their Reports page.'
+    },
+    'feedback.edit': {
+      title: 'Bug or Idea, and the description',
+      body: 'Correct the description or switch the report between Bug and Idea, then tap Save. You can change your own report while it is still New; an admin can change any report.'
+    },
+    'feedback.markSent': {
+      title: 'Yellow and red pens',
+      body: 'Tap a pen to draw on this picture in that colour and show what the report is about. The marks go into the stored picture when you tap Save; Cancel leaves it as it was.'
+    },
+    'feedback.mark': {
+      title: 'Draw on the picture',
+      body: 'Tap a picture to draw on it: circle or underline what you mean, so it is clear which part of the screen the report is about. Undo takes back the last line, Clear all of them, Done keeps them.'
     },
     'feedback.delete': {
       title: 'Delete this report',

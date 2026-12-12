@@ -23,6 +23,7 @@ export const FEEDBACK_ACTIONS = new Set([
   "listFeedback",
   "getFeedback",
   "setFeedbackStatus",
+  "editFeedback",
   "deleteFeedback",
 ]);
 
@@ -295,14 +296,18 @@ async function listFeedback(sql: Sql, actor: PlayerActor, data: Data) {
   };
 }
 
-async function getFeedback(sql: Sql, storage: Storage, actor: PlayerActor, data: Data) {
-  const r = await loadReport(sql, uuidField(data, "id", "Report"));
-  requireReader(actor, r);
-  const images = await Promise.all((r.image_paths || []).map(async (p) => {
+function signedImages(storage: Storage, paths: string[]): Promise<{ url: string | null }[]> {
+  return Promise.all(paths.map(async (p) => {
     const { data: signed, error } = await storage.storage.from(BUCKET).createSignedUrl(p, SIGNED_URL_TTL);
     if (error) console.warn("Failed to sign feedback picture:", error.message);
     return { url: signed?.signedUrl || null };
   }));
+}
+
+async function getFeedback(sql: Sql, storage: Storage, actor: PlayerActor, data: Data) {
+  const r = await loadReport(sql, uuidField(data, "id", "Report"));
+  requireReader(actor, r);
+  const images = await signedImages(storage, r.image_paths || []);
   return { success: true, report: { ...toReport(r, true), images } };
 }
 
@@ -333,6 +338,70 @@ async function setFeedbackStatus(sql: Sql, actor: PlayerActor, data: Data) {
   return { success: true, report: toReport(await loadReport(sql, id), false) };
 }
 
+/**
+ * Correct a report's kind or text, replace its pictures with marked copies, or add pictures: the
+ * reporter while it is new, an admin account at any status. images[]: { index (0-based in
+ * image_paths), base64, mimeType } replaces; addImages[]: { base64, mimeType } adds, up to MAX_IMAGES.
+ */
+async function editFeedback(sql: Sql, storage: Storage, actor: PlayerActor, data: Data) {
+  const r = await loadReport(sql, uuidField(data, "id", "Report"));
+  requireReader(actor, r);
+  if (!actor.isAdmin && r.status !== "new") {
+    throw new ApiError("Only new reports can be edited by their reporter.", 409);
+  }
+  const kind = "kind" in data ? oneOf(data.kind, KINDS, "Kind") : r.kind;
+  const description = "description" in data ? str(data.description) : r.description;
+  if (!description) throw new ApiError("Describe the bug or idea");
+  if (description.length > MAX_DESCRIPTION) {
+    throw new ApiError(`The description is too long (${MAX_DESCRIPTION} characters at most)`);
+  }
+  const current = r.image_paths || [];
+  const imagesIn = Array.isArray(data.images) ? data.images : [];
+  const seen = new Set<number>();
+  const replace = imagesIn.map((img) => {
+    const o = (img && typeof img === "object" ? img : {}) as Data;
+    const index = Number(o.index);
+    if (!Number.isInteger(index) || index < 0 || index >= current.length || seen.has(index)) {
+      throw new ApiError("That picture is not part of this report");
+    }
+    seen.add(index);
+    return { index, ...decodeImage(o.base64 ?? o.data, o.mimeType ?? o.mime) };
+  });
+  const addIn = Array.isArray(data.addImages) ? data.addImages : [];
+  if (current.length + addIn.length > MAX_IMAGES) throw new ApiError(`${MAX_IMAGES} pictures at most`);
+  const add = addIn.map((img) => {
+    const o = (img && typeof img === "object" ? img : {}) as Data;
+    return decodeImage(o.base64 ?? o.data, o.mimeType ?? o.mime);
+  });
+  const put = async (path: string, img: { bytes: Uint8Array; mime: string }) => {
+    const { error } = await storage.storage.from(BUCKET).upload(path, img.bytes, { contentType: img.mime, upsert: true });
+    if (error) throw new Error(`Storage upload failed: ${error.message}`);
+  };
+  // A marked picture overwrites the stored one at <reportId>/<n>.<ext>; the unmarked original isn't kept.
+  const paths = [...current];
+  const old: string[] = [];
+  for (const img of replace) {
+    const path = `${r.id}/${img.index + 1}.${extFor(img.mime)}`;
+    await put(path, img);
+    if (paths[img.index] !== path) {
+      old.push(paths[img.index]!);
+      paths[img.index] = path;
+    }
+  }
+  for (const img of add) {
+    const path = `${r.id}/${paths.length + 1}.${extFor(img.mime)}`;
+    await put(path, img);
+    paths.push(path);
+  }
+  await sql`
+    update ierne_snooker.feedback_reports
+       set kind = ${kind}, description = ${description}, image_paths = ${paths}::text[], updated_at = now()
+     where id = ${r.id}::uuid`;
+  await removeImages(storage, old).catch(() => {});
+  const images = await signedImages(storage, paths);
+  return { success: true, report: { ...toReport(await loadReport(sql, r.id), true), images } };
+}
+
 async function deleteFeedback(sql: Sql, storage: Storage, actor: PlayerActor, data: Data) {
   const r = await loadReport(sql, uuidField(data, "id", "Report"));
   requireReader(actor, r);
@@ -360,6 +429,7 @@ export async function dispatchFeedback(
     case "listFeedback": return await listFeedback(sql, actor, data);
     case "getFeedback": return await getFeedback(sql, storage, actor, data);
     case "setFeedbackStatus": return await setFeedbackStatus(sql, actor, data);
+    case "editFeedback": return await editFeedback(sql, storage, actor, data);
     case "deleteFeedback": return await deleteFeedback(sql, storage, actor, data);
     default: throw new ApiError(`Unknown action: ${action}`, 400);
   }

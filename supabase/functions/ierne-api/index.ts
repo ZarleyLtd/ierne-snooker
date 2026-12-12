@@ -47,7 +47,7 @@
 // result_approved_by / result_approved_at record that later approval.
 //
 // Feedback reports (feedback.ts; player session, admin accounts only for now):
-//   submitFeedback, listFeedback, getFeedback, setFeedbackStatus, deleteFeedback
+//   submitFeedback, listFeedback, getFeedback, setFeedbackStatus, editFeedback, deleteFeedback
 //
 // Entry fees (fees.ts; admin): getEntryFees, saveEntryFee, setCompetitionEntryFee.
 // upsertCompetition also takes entryFeeCents (changed only when sent).
