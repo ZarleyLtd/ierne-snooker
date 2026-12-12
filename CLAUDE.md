@@ -60,6 +60,6 @@ In-app bug and idea reports (spec: `cursor-sites-shared/feedback/FEEDBACK_REPORT
 - Relative paths only (`assets/css/style.css`, not `/assets/...`); no `localhost` URLs or drive-letter paths.
 - Schema changes: new timestamp-prefixed file in `supabase/migrations/`; all objects in the `ierne_snooker` schema.
 - Architectural plans in `docs/plans/` are kept in sync with the code.
-- UI/layout reference: the sibling project `C:\CursorSites\PubliiCrossguns` is the canonical model for nav, fixture rows, admin dialogs, etc. Compare with its `assets/css/style.css` and matching page JS before inventing new patterns.
+- UI/layout reference: the sibling project `C:\CursorSites\CrossGunsSnooker` is the canonical model for nav, fixture rows, admin dialogs, etc. Compare with its `assets/css/style.css` and matching page JS before inventing new patterns.
 - Don't create Publii-leftover folders (`authors/`, `tags/`, root `page/`) and don't introduce JS frameworks.
 - Edison tickets (GitHub issues labeled `edison`, filed in the Edison tracker): read the issue body, comments and linked screenshots; act on every note since the last round, oldest first; work on a new branch (or continue the existing PR's branch), open a PR referencing the issue without merging, comment a short summary, and swap label `stage:working` → `stage:review` (or `stage:needs-input` with a question when blocked).
