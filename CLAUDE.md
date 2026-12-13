@@ -40,7 +40,7 @@ New read endpoints go in the GET switch in `index.ts`. New POST actions must be 
 
 ## Feedback reports
 
-In-app bug and idea reports (spec: `cursor-sites-shared/feedback/FEEDBACK_REPORT.md`; reviewed with the `feedback-review` skill).
+In-app bug and idea reports (spec: `cursor-sites-shared/feedback/FEEDBACK_REPORT.md`; reviewed with the `jp-feedback-review` skill).
 
 - **Table:** `ierne_snooker.feedback_reports` on Supabase project `yzyipxvlsoxfphwobfkb` (migration `20261209205904_ierne_snooker_feedback_reports.sql`). Query it with the Supabase MCP `execute_sql`.
 - **Pictures:** private bucket `ierne-snooker-feedback`, at `<reportId>/<n>.jpg` (`image_paths` column).
